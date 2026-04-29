@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+
+{% block title %}Publications en Attente d'Approbation - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page admin-pending-pubs-page">
+    <h1 class="admin-heading-primary">📋 Publications en Attente d'Approbation</h1>
+
+    <div class="admin-summary-grid">
+        <div class="admin-summary-card pending">
+            <p>En Attente</p>
+            <strong>{{ pending | length }}</strong>
+        </div>
+        <div class="admin-summary-card approved">
+            <p>Approuvées</p>
+            <strong>{{ approved_count }}</strong>
+        </div>
+        <div class="admin-summary-card rejected">
+            <p>Rejetées</p>
+            <strong>{{ rejected_count }}</strong>
+        </div>
+    </div>
+
+    {% if pending | length > 0 %}
+        <div class="pending-pub-grid">
+            {% for pub in pending %}
+            <div class="pub-card pending-pub-card">
+                <div class="pending-pub-header">
+                    <div>
+                        <h2>{{ pub.title }}</h2>
+                        <small>
+                            Par <strong>{{ pub.author.username }}</strong> • 
+                            {{ pub.timestamp.strftime('%d/%m/%Y %H:%M') }}
+                        </small>
+                    </div>
+                    <span class="badge badge-warning">
+                        EN ATTENTE
+                    </span>
+                </div>
+
+                <p class="pending-pub-content">{{ pub.content[:200] }}{% if pub.content | length > 200 %}...{% endif %}</p>
+
+                {% if pub.category %}
+                <div class="pending-pub-category-wrap">
+                    <span class="pending-pub-category">
+                        {{ pub.category }}
+                    </span>
+                </div>
+                {% endif %}
+
+                <div class="pending-pub-actions">
+                    <form method="POST" action="{{ url_for('approve_publication', pub_id=pub.id) }}" class="pending-pub-action-item">
+                        <button type="submit" class="btn btn-success btn-block">
+                            ✅ Approuver
+                        </button>
+                    </form>
+                    
+                    <div class="pending-pub-action-item">
+                        <button type="button" class="reject-btn" data-pub-id="{{ pub.id }}">
+                            ❌ Refuser
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulaire de rejet caché -->
+                <div id="reject-form-{{ pub.id }}" class="pending-pub-reject-form">
+                    <form method="POST" action="{{ url_for('reject_publication', pub_id=pub.id) }}">
+                        <label>Raison du rejet:</label>
+                        <textarea name="reason" placeholder="Expliquez pourquoi cette publication est rejetée..." 
+                            >Contenu inapproprié ou ne respecte pas les règles de la plateforme.</textarea>
+                        <div class="pending-pub-actions">
+                            <button type="submit" class="btn btn-danger btn-block pending-pub-action-item">
+                                Confirmer le Rejet
+                            </button>
+                            <button type="button" class="cancel-reject-btn" data-pub-id="{{ pub.id }}" 
+                                >
+                                Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+    <div class="admin-empty-state">
+        <p>✅ Aucune publication en attente d'approbation</p>
+        <p>Toutes les publications soumises ont déjà été traitées.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll('.reject-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+        const pubId = button.dataset.pubId;
+        const form = document.getElementById(`reject-form-${pubId}`);
+        if (form) {
+            form.style.display = 'block';
+            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+});
+
+document.querySelectorAll('.cancel-reject-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+        const pubId = button.dataset.pubId;
+        const form = document.getElementById(`reject-form-${pubId}`);
+        if (form) {
+            form.style.display = 'none';
+        }
+    });
+});
+</script>
+
+{% endblock %}
+
+{% block widgets %}{% endblock %}

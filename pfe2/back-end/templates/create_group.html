@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block title %}Créer un Groupe - EduShare{% endblock %}
+
+{% block content %}
+<div class="form-page-wrap">
+    <div class="create-group-page">
+        <div class="pub-card group-form-card">
+            <h1>Créer un Groupe</h1>
+            <p class="subtitle">Créez un groupe pour regrouper les participants d'une compétence</p>
+
+            <form method="POST" class="group-form">
+                <div class="form-group">
+                    <label for="group_name">Nom du groupe *</label>
+                    <input type="text" id="group_name" name="group_name" required 
+                           placeholder="Ex: Groupe Python Avancé..."
+                           maxlength="200">
+                </div>
+
+                <div class="form-group">
+                    <label for="group_description">Description (optionnel)</label>
+                    <textarea id="group_description" name="group_description" rows="4"
+                              placeholder="Décrivez les objectifs et le contenu de ce groupe..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="skill_id">Compétence associée *</label>
+                    <select id="skill_id" name="skill_id" required>
+                        <option value="">Sélectionner une compétence</option>
+                        {% for skill in skills %}
+                        <option value="{{ skill.id }}">{{ skill.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="max_members">Nombre maximum de membres</label>
+                    <input type="number" id="max_members" name="max_members" value="10" 
+                           min="1" max="100">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Créer le Groupe
+                    </button>
+                    <a href="{{ url_for('responsible_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

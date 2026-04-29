@@ -1,0 +1,176 @@
+{% extends "layout.html" %}
+
+{% block title %}Gérer - {{ skill.name }} - EduShare{% endblock %}
+
+{% block content %}
+<div class="manage-skill-page">
+    <!-- En-tête de la compétence -->
+    <div class="manage-skill-hero">
+        <h1>{{ skill.name }}</h1>
+        <p class="manage-skill-hero-desc">{% if skill.description %}{{ skill.description }}{% else %}Pas de description{% endif %}</p>
+        <div class="manage-skill-hero-meta">
+            <i class="fas fa-crown"></i> Vous êtes responsable de cette compétence
+        </div>
+    </div>
+
+    <div class="manage-skill-grid">
+        <!-- Colonne 1: Groupes et Sessions -->
+        <div>
+            <!-- Section Créer un Groupe -->
+            <div class="pub-card manage-skill-card manage-skill-card-spaced">
+                <h2 class="manage-skill-title">
+                    <i class="fas fa-users"></i> Créer un Groupe
+                </h2>
+                
+                <form method="POST" class="manage-skill-form-stack">
+                    <input type="hidden" name="action" value="create_group">
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Nom du Groupe *</label>
+                        <input type="text" name="group_name" placeholder="Ex: Groupe A, Débutants..." required
+                            class="manage-skill-input">
+                    </div>
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Description</label>
+                        <textarea name="group_description" placeholder="Décrivez ce groupe..." rows="3"
+                            class="manage-skill-input manage-skill-textarea"></textarea>
+                    </div>
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Nombre max de membres</label>
+                        <input type="number" name="max_members" value="10" min="1"
+                            class="manage-skill-input">
+                    </div>
+                    
+                    <button type="submit" class="manage-skill-submit-btn">
+                        <i class="fas fa-plus"></i> Créer le Groupe
+                    </button>
+                </form>
+            </div>
+
+            <!-- Liste des Groupes -->
+            {% if groups %}
+            <div class="pub-card manage-skill-card">
+                <h3 class="manage-skill-section-title">Vos Groupes ({{ groups | length }})</h3>
+                <div class="manage-skill-list">
+                    {% for group in groups %}
+                    <div class="manage-skill-item manage-skill-item-group">
+                        <h4 class="manage-skill-item-title">{{ group.name }}</h4>
+                        <p class="manage-skill-item-text manage-skill-item-text-gap">
+                            {% if group.description %}{{ group.description }}{% else %}Pas de description{% endif %}
+                        </p>
+                        <p class="manage-skill-item-text">
+                            <i class="fas fa-users"></i> {{ group.members | length }} / {{ group.max_members }} membres
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="pub-card manage-skill-card manage-skill-empty-card">
+                <p class="manage-skill-empty-text">
+                    <i class="fas fa-inbox"></i> Aucun groupe créé pour le moment
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Colonne 2: Sessions et Calendrier -->
+        <div>
+            <!-- Section Créer une Session -->
+            <div class="pub-card manage-skill-card manage-skill-card-spaced">
+                <h2 class="manage-skill-title">
+                    <i class="fas fa-calendar-alt"></i> Créer une Session
+                </h2>
+                
+                <form method="POST" class="manage-skill-form-stack">
+                    <input type="hidden" name="action" value="create_session">
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Date et Heure *</label>
+                        <input type="datetime-local" name="session_date" required
+                            class="manage-skill-input">
+                    </div>
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Groupe (Optionnel)</label>
+                        <select name="group_id"
+                            class="manage-skill-input">
+                            <option value="">-- Pas de groupe --</option>
+                            {% for group in groups %}
+                            <option value="{{ group.id }}">{{ group.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Description</label>
+                        <textarea name="session_description" placeholder="Décrivez cette session..." rows="3"
+                            class="manage-skill-input manage-skill-textarea"></textarea>
+                    </div>
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Lieu</label>
+                        <input type="text" name="location" placeholder="Ex: Zoom, Salle 101..."
+                            class="manage-skill-input">
+                    </div>
+                    
+                    <div class="manage-skill-form-group">
+                        <label class="manage-skill-label">Nombre max de participants</label>
+                        <input type="number" name="max_participants" value="10" min="1"
+                            class="manage-skill-input">
+                    </div>
+                    
+                    <button type="submit" class="manage-skill-submit-btn">
+                        <i class="fas fa-plus"></i> Créer la Session
+                    </button>
+                </form>
+            </div>
+
+            <!-- Liste des Sessions -->
+            {% if calendar_sessions %}
+            <div class="pub-card manage-skill-card">
+                <h3 class="manage-skill-section-title">Emploi du Temps ({{ calendar_sessions | length }})</h3>
+                <div class="manage-skill-list">
+                    {% for session in calendar_sessions %}
+                    <div class="manage-skill-item manage-skill-item-session">
+                        <h4 class="manage-skill-item-title">
+                            <i class="fas fa-calendar"></i> {{ session.session_date.strftime('%d/%m/%Y à %H:%M') }}
+                        </h4>
+                        <p class="manage-skill-item-text manage-skill-item-text-gap">
+                            {% if session.description %}{{ session.description }}{% else %}Pas de description{% endif %}
+                        </p>
+                        <p class="manage-skill-item-text manage-skill-item-text-gap">
+                            <i class="fas fa-map-marker-alt"></i> {{ session.location if session.location else 'Lieu non spécifié' }}
+                        </p>
+                        <p class="manage-skill-item-text">
+                            <i class="fas fa-users"></i> Participants: 0 / {{ session.max_participants }}
+                        </p>
+                        <form method="POST" action="{{ url_for('delete_session', session_id=session.id) }}" class="manage-skill-delete-form">
+                            <button type="submit" onclick="return confirm('Supprimer cette session?')" class="manage-skill-delete-btn">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="pub-card manage-skill-card manage-skill-empty-card">
+                <p class="manage-skill-empty-text">
+                    <i class="fas fa-inbox"></i> Aucune session créée pour le moment
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bouton retour -->
+    <div class="manage-skill-back-wrap">
+        <a href="{{ url_for('skills') }}" class="manage-skill-back-btn">
+            <i class="fas fa-arrow-left"></i> Retour aux Compétences
+        </a>
+    </div>
+</div>
+{% endblock %}

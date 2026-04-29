@@ -1,0 +1,225 @@
+{% extends "layout.html" %}
+
+{% block title %}Aide & Assistance - EduShare{% endblock %}
+
+{% block content %}
+<div class="help-page">
+    <div class="help-container">
+        <!-- Header -->
+        <div class="help-header">
+            <h1>📚 Centre d'Aide</h1>
+            <p class="help-subtitle">Trouvez des réponses à vos questions et apprenez comment utiliser EduShare</p>
+            
+            <!-- Search Bar -->
+            <div class="help-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Recherchez dans l'aide..." id="helpSearch">
+            </div>
+        </div>
+
+        <!-- Quick Links Section -->
+        <div class="help-quick-links">
+            <h2>🚀 Commencer Rapidement</h2>
+            <div class="quick-links-grid">
+                <a href="#getting-started" class="quick-link-card">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <h3>Créer un Compte</h3>
+                    <p>Guide pour vous inscrire et configurer votre profil</p>
+                </a>
+                <a href="#share-knowledge" class="quick-link-card">
+                    <i class="fas fa-pen"></i>
+                    <h3>Partager du Contenu</h3>
+                    <p>Publiez vos première publication</p>
+                </a>
+                <a href="#groups" class="quick-link-card">
+                    <i class="fas fa-users"></i>
+                    <h3>Rejoindre des Groupes</h3>
+                    <p>Connectez-vous avec d'autres apprenants</p>
+                </a>
+                <a href="#booking" class="quick-link-card">
+                    <i class="fas fa-calendar"></i>
+                    <h3>Réserver une Session</h3>
+                    <p>Demandez une séance avec un responsable</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="help-section">
+            <h2 id="faq">❓ Foire Aux Questions</h2>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Comment devenir "Responsable" sur EduShare ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>Pour devenir responsable et pouvoir créer des groupes et des sessions :</p>
+                    <ul>
+                        <li>Partagez régulièrement du contenu de qualité</li>
+                        <li>Obtenez de bonnes évaluations de la communauté</li>
+                        <li>Un administrateur examinera votre profil et vous accordera le statut de responsable</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Comment publier du contenu sur la plateforme ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>Vous pouvez partager votre savoir de plusieurs façons :</p>
+                    <ul>
+                        <li>Cliquez sur "Créer une Publication" depuis la page d'accueil</li>
+                        <li>Ajoutez un titre, une description et une catégorie</li>
+                        <li>Optionnellement, ajoutez une vidéo YouTube</li>
+                        <li>Soumettez votre création - elle sera approuvée par un administrateur</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Comment fonctionnent les groupes ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>Les groupes sont créés par les responsables pour regrouper les apprenants autour d'une compétence :</p>
+                    <ul>
+                        <li>Les responsables créent un groupe avec une description et un nombre max de membres</li>
+                        <li>Vous pouvez rejoindre les groupes qui vous intéressent</li>
+                        <li>Les groupes facilitent la communication et l'organisation de sessions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Comment demander une session avec un responsable ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>Il y a plusieurs façons de réserver une session :</p>
+                    <ul>
+                        <li>Allez sur le profil d'un responsable</li>
+                        <li>Cliquez sur "Demander une Session"</li>
+                        <li>Choisissez une date et une heure disponibles</li>
+                        <li>Le responsable recevra votre demande et la confirmera</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Les sessions sont-elles gratuites ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>EduShare est une plateforme de partage de connaissances. La plupart des sessions sont gratuites, mais :</p>
+                    <ul>
+                        <li>Les conditions sont négociables entre vous et le responsable</li>
+                        <li>Utilisez la messagerie privée pour discuter des détails</li>
+                        <li>Soyez respectueux du temps et de l'expertise des responsables</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Comment utiliser la messagerie privée ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>La messagerie est l'endroit idéal pour communiquer directement avec d'autres utilisateurs :</p>
+                    <ul>
+                        <li>Rendez-vous dans la section "Messages"</li>
+                        <li>Démarrez une conversation ou répondez à un message</li>
+                        <li>Vous serez notifié de nouveaux messages</li>
+                        <li>Respectez la charte de l'application dans vos communications</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Puis-je modifier ou supprimer ma publication ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>Oui, vous pouvez gérer vos publications :</p>
+                    <ul>
+                        <li>Allez dans "Mes Publications"</li>
+                        <li>Cliquez sur la publication que vous souhaitez modifier</li>
+                        <li>Vous pouvez éditer ou supprimer votre contenu</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-chevron-right"></i>
+                    <h3>Comment signaler un problème ou un contenu inapproprié ?</h3>
+                </div>
+                <div class="faq-answer">
+                    <p>Nous prenons la sécurité et le bien-être de la communauté au sérieux :</p>
+                    <ul>
+                        <li>Utilisez le formulaire de signalement (disponible sur chaque publication)</li>
+                        <li>Décrivez le problème en détail</li>
+                        <li>Un administrateur examinera votre signalement dans les 24 heures</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="help-section help-contact">
+            <h2>💬 Besoin d'Aide Supplémentaire ?</h2>
+            
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <h3>Email</h3>
+                        <p>support@edushare.com</p>
+                        <small>Réponse généralement dans les 24 heures</small>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fas fa-globe"></i>
+                    <div>
+                        <h3>Community Forum</h3>
+                        <p>forum.edushare.com</p>
+                        <small>Posez vos questions à la communauté</small>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fas fa-comments"></i>
+                    <div>
+                        <h3>Chat Support</h3>
+                        <p>Chat disponible 9h-17h (GMT+1)</p>
+                        <small>Support en direct pendant les heures de bureau</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guidelines Section -->
+        <div class="help-section help-guidelines">
+            <h2>📋 Charte de la Communauté</h2>
+            <p>EduShare est fondée sur le respect et le partage bienveillant. Veuillez :</p>
+            <ul>
+                <li>✅ Être respectueux envers les autres utilisateurs</li>
+                <li>✅ Partager du contenu accurate et utile</li>
+                <li>✅ Respecter les droits d'auteur</li>
+                <li>✅ Aider les autres à apprendre et croire</li>
+                <li>❌ Ne pas partager de contenu offensant, discriminatoire ou illégal</li>
+                <li>❌ Ne pas spammer ou faire de publicité abusive</li>
+                <li>❌ Ne pas usurper l'identité d'autres membres</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

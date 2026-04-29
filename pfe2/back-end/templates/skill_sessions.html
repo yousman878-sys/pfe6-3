@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+
+{% block title %}Sessions - {{ skill.name }} - EduShare{% endblock %}
+
+{% block content %}
+<style>
+    .session-reserved {
+        border-left-color: #f44336 !important;
+    }
+    .session-available {
+        border-left-color: #4caf50 !important;
+    }
+    .status-reserved {
+        color: #f44336;
+    }
+    .status-available {
+        color: #4caf50;
+    }
+</style>
+
+<div style="max-width:800px;margin:20px auto;">
+    <!-- En-tête -->
+    <div style="background:var(--primary);color:white;padding:25px;border-radius:12px;margin-bottom:30px;">
+        <h1 style="margin:0 0 10px 0;font-size:28px;">{{ skill.name }}</h1>
+        <p style="margin:0;font-size:14px;opacity:0.9;">
+            {% if is_responsible %}
+            <i class="fas fa-crown"></i> Vous gérez cette compétence
+            {% else %}
+            <i class="fas fa-eye"></i> Vue utilisateur
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Sessions libres et réservées -->
+    <div class="pub-card" style="padding:24px;">
+        <h2 style="margin:0 0 20px 0;color:var(--text-main);border-bottom:2px solid var(--primary);padding-bottom:12px;">
+            <i class="fas fa-calendar-alt"></i> Emploi du Temps
+        </h2>
+
+        {% if calendar_sessions %}
+        <div style="display:flex;flex-direction:column;gap:15px;">
+            {% for session in calendar_sessions %}
+            {% set is_full = session.session_requests | length >= session.max_participants %}
+            <div style="background:var(--bg-secondary);padding:20px;border-radius:8px;border-left:6px solid;" class="{% if is_full %}session-reserved{% else %}session-available{% endif %}">
+                <div style="display:flex;justify-content:space-between;align-items:start;gap:15px;">
+                    <div style="flex:1;">
+                        <h3 style="margin:0 0 8px 0;color:var(--text-main);font-size:16px;">
+                            <i class="fas fa-clock"></i> {{ session.session_date.strftime('%d/%m/%Y à %H:%M') }}
+                        </h3>
+                        
+                        {% if session.description %}
+                        <p style="margin:0 0 10px 0;color:var(--text-main);font-size:14px;">
+                            <strong>Description:</strong> {{ session.description }}
+                        </p>
+                        {% endif %}
+                        
+                        {% if session.location %}
+                        <p style="margin:0 0 10px 0;color:var(--text-muted);font-size:14px;">
+                            <i class="fas fa-map-marker-alt"></i> <strong>Lieu:</strong> {{ session.location }}
+                        </p>
+                        {% endif %}
+                        
+                        <div style="display:flex;gap:20px;margin-top:12px;flex-wrap:wrap;">
+                            <div>
+                                <p style="margin:0;color:var(--text-muted);font-size:12px;">Places disponibles</p>
+                                <p style="margin:0;color:var(--text-main);font-weight:600;font-size:16px;">
+                                    {{ session.max_participants - session.session_requests | length }}/{{ session.max_participants }}
+                                </p>
+                            </div>
+                            <div>
+                                <p style="margin:0;color:var(--text-muted);font-size:12px;">Statut</p>
+                                <p style="margin:0;font-weight:600;font-size:16px;" class="{% if is_full %}status-reserved{% else %}status-available{% endif %}">
+                                    {% if is_full %}
+                                    ❌ Complète
+                                    {% else %}
+                                    ✅ Disponible
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if is_responsible %}
+                    <div style="min-width:150px;">
+                        <form method="POST" action="{{ url_for('delete_session', session_id=session.id) }}" style="margin-bottom:10px;">
+                            <button type="submit" onclick="return confirm('Supprimer cette session?')" style="width:100%;background:#f44336;color:white;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div style="min-width:150px;">
+                        {% if is_full %}
+                        <button disabled style="width:100%;background:#ccc;color:#999;border:none;padding:10px;border-radius:6px;cursor:not-allowed;font-weight:600;font-size:13px;">
+                            <i class="fas fa-check"></i> Complète
+                        </button>
+                        {% else %}
+                        <button onclick="alert('Demande en cours...')" style="width:100%;background:var(--primary);color:white;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;transition:all 0.3s;"
+                            onMouseOver="this.style.background='var(--primary-hover)'" onMouseOut="this.style.background='var(--primary)'">
+                            <i class="fas fa-plus"></i> Rejoindre
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:40px 20px;">
+            <p style="margin:0;color:var(--text-muted);font-size:16px;">
+                <i class="fas fa-inbox"></i> Aucune session créée pour le moment
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bouton retour -->
+    <div style="margin-top:30px;text-align:center;">
+        <a href="{{ url_for('skills') }}" style="display:inline-block;background:var(--border);color:var(--text-main);padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;transition:all 0.3s;"
+            onMouseOver="this.style.background='var(--primary)';this.style.color='white'" onMouseOut="this.style.background='var(--border)';this.style.color='var(--text-main)'">
+            <i class="fas fa-arrow-left"></i> Retour aux Compétences
+        </a>
+    </div>
+</div>
+{% endblock %}

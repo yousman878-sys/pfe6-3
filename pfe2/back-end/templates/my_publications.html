@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+
+{% block title %}Mes Publications - EduShare{% endblock %}
+
+{% block content %}
+<div class="my-pubs-page">
+    <h1>📚 Mes Publications</h1>
+    <p class="my-pubs-subtitle">Gérez vos publications et suivez leur statut d'approbation</p>
+
+    <div class="my-pubs-actions">
+        <a href="{{ url_for('create_publication') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouvelle Publication
+        </a>
+    </div>
+
+    {% if current_user.publications %}
+        <div class="my-pubs-grid">
+            {% for pub in current_user.publications | sort(attribute='timestamp', reverse=true) %}
+            <div class="pub-card my-pub-card {% if pub.approval_status == 'approved' %}approved{% elif pub.approval_status == 'rejected' %}rejected{% else %}pending{% endif %}">
+                <div class="my-pub-header">
+                    <div>
+                        <h2>{{ pub.title }}</h2>
+                        <small>{{ pub.timestamp.strftime('%d/%m/%Y %H:%M') }}</small>
+                    </div>
+                    <div class="my-pub-status-wrap">
+                        {% if pub.approval_status == 'approved' %}
+                            <span class="badge badge-success">
+                                ✅ APPROUVÉE
+                            </span>
+                        {% elif pub.approval_status == 'rejected' %}
+                            <span class="badge badge-danger">
+                                ❌ REJETÉE
+                            </span>
+                        {% else %}
+                            <span class="badge badge-warning">
+                                ⏳ EN ATTENTE
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if pub.category %}
+                <div class="my-pub-category-wrap">
+                    <span class="my-pub-category">
+                        {{ pub.category }}
+                    </span>
+                </div>
+                {% endif %}
+
+                <p class="my-pub-content">{{ pub.content[:300] }}{% if pub.content | length > 300 %}...{% endif %}</p>
+
+                <div class="my-pub-footer">
+                    <span class="my-pub-stats">
+                        <i class="fas fa-heart"></i> {{ pub.likes | length }} likes •
+                        <i class="fas fa-comment"></i> {{ pub.comments | length }} commentaires
+                    </span>
+                    
+                    {% if pub.approval_status == 'approved' %}
+                        <div class="my-pub-footer-actions">
+                            <a href="{{ url_for('edit_publication', pub_id=pub.id) }}" class="btn btn-primary btn-small">
+                                ✏️ Éditer
+                            </a>
+                            <form method="POST" action="{{ url_for('delete_publication', pub_id=pub.id) }}" class="inline-form">
+                                <button type="submit" onclick="return confirm('Êtes-vous sûr?')" class="btn btn-danger btn-small">
+                                    🗑️ Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    {% elif pub.approval_status == 'rejected' %}
+                        <div class="my-pub-footer-note-wrap">
+                            <p class="my-pub-rejection-note">
+                                Cette publication ne respecte pas nos conditions d'utilisation.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+    <div class="my-pub-empty-state">
+        <p>📭 Vous n'avez encore aucune publication</p>
+        <a href="{{ url_for('create_publication') }}" class="btn btn-primary">
+            ➕ Créer votre première publication
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block widgets %}{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="profile-page">
+    <!-- Profile Header Section -->
+    <div class="pub-card profile-header-card">
+        <div class="profile-header-main">
+            <img src="{{ url_for('static', filename='uploads/' + (user.profile_pic or 'default.jpg')) }}" alt="Profile"
+                class="profile-avatar">
+
+            <div class="profile-identity">
+                <h1>{{ user.username }}</h1>
+
+                <div class="profile-badges">
+                    <span class="profile-role-badge">
+                        {{ user.role | capitalize }}
+                        {% if user.is_responsible %}<i class="fas fa-check-circle profile-badge-check"></i>{%
+                        endif %}
+                    </span>
+                </div>
+
+                <div class="profile-rating-row">
+                    {% for i in range(5) %}
+                    <i class="fas fa-star {% if i < user.rating %}profile-rating-star-active{% else %}profile-rating-star-inactive{% endif %}"></i>
+                    {% endfor %}
+                    <span class="profile-rating-value">{{ "%.1f"|format(user.rating) }}/5</span>
+                </div>
+
+                <div class="profile-follow-stats">
+                    <span><strong>{{ followers_count }}</strong> abonnés</span>
+                    <span><strong>{{ following_count }}</strong> abonnements</span>
+                </div>
+            </div>
+
+            <div class="profile-action-list">
+                {% if current_user.is_authenticated and current_user.id != user.id %}
+                <a href="{{ url_for('conversation', user_id=user.id) }}"
+                    class="profile-action-btn profile-action-btn-light">
+                    <i class="fas fa-envelope"></i> Message
+                </a>
+
+                <button onclick="openReportModal(null, '{{ user.id }}')"
+                    class="profile-action-btn profile-action-btn-glass">
+                    <i class="fas fa-flag"></i> Signaler
+                </button>
+
+                {% if is_following %}
+                <form action="{{ url_for('unfollow_user', user_id=user.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="profile-action-btn profile-action-btn-glass">
+                        <i class="fas fa-user-minus"></i> Ne plus suivre
+                    </button>
+                </form>
+                {% else %}
+                <form action="{{ url_for('follow_user', user_id=user.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="profile-action-btn profile-action-btn-success">
+                        <i class="fas fa-user-plus"></i> Suivre
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if user.is_responsible %}
+                <button type="button" id="btn-request-session"
+                    class="profile-action-btn profile-action-btn-success">
+                    <i class="fas fa-calendar-plus"></i> Demander une session
+                </button>
+                {% endif %}
+                {% elif current_user.is_authenticated and current_user.id == user.id %}
+                <a href="{{ url_for('edit_profile') }}"
+                    class="profile-action-btn profile-action-btn-light">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+                {% endif %}
+            </div>
+
+            {% if user.is_responsible and user.availability_start %}
+            <div class="profile-availability-row">
+                <i class="far fa-clock"></i> Disponibilité : <strong>{{ user.availability_start }} - {{
+                    user.availability_end }}</strong>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-info-grid">
+        <div class="pub-card profile-info-card">
+            <h3 class="profile-info-title">
+                Biographie</h3>
+            <p class="profile-bio-text">{{ user.bio or "Aucune biographie fournie."
+                }}</p>
+        </div>
+
+        <div class="pub-card profile-info-card">
+            <h3 class="profile-info-title">
+                Compétences</h3>
+            {% set approved_skills = user.user_skills | selectattr('approval_status', 'equalto', 'approved') | list %}
+            {% if approved_skills %}
+            <div class="profile-skills-wrap">
+                {% for skill in approved_skills %}
+                <span class="profile-skill-chip">{{
+                    skill.name }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="profile-empty-text">Aucune compétence approuvée.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="pub-card profile-publications-card">
+        <h2 class="profile-publications-title">Publications de {{
+            user.username }}</h2>
+        {% set approved_pubs = user.publications | selectattr('approval_status', 'equalto', 'approved') | list %}
+        {% if approved_pubs %}
+        <div class="profile-publications-grid">
+            {% for pub in approved_pubs %}
+            <div class="pub-card profile-publication-item">
+                {% if pub.category %}
+                <span class="profile-publication-category">{{
+                    pub.category }}</span>
+                {% endif %}
+                <h3 class="profile-publication-item-title">{{
+                    pub.title }}</h3>
+                <p class="profile-publication-content">{{ pub.content[:150]
+                    }}{% if pub.content|length > 150 %}...{% endif %}</p>
+                <small class="profile-publication-date">{{ pub.timestamp.strftime('%d %b %Y')
+                    }}</small>
+                {% if current_user.is_authenticated and (current_user.id == pub.user_id or current_user.role == 'admin')
+                %}
+                <div class="profile-publication-actions">
+                    <a href="{{ url_for('edit_publication', pub_id=pub.id) }}" class="btn-small"
+                        >Modifier</a>
+                    <form action="{{ url_for('delete_publication', pub_id=pub.id) }}" method="POST"
+                        class="inline-form">
+                        <button class="btn-small profile-publication-delete-btn" type="submit">Supprimer</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="profile-publications-empty">Aucune publication
+            approuvée pour le moment.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal pour demander une session -->
+{% if current_user.is_authenticated and current_user.id != user.id and user.is_responsible %}
+<div id="session-modal" class="profile-session-modal">
+    <div class="profile-session-modal-content">
+        <h2 class="profile-session-modal-title">Demander une session
+            avec {{ user.username }}</h2>
+
+        <form action="{{ url_for('request_session', res_id=user.id) }}" method="POST">
+            <div class="profile-session-field">
+                <label class="profile-session-label">Choisir
+                    une date et une heure:</label>
+                <input type="datetime-local" name="scheduled_time" required
+                    class="profile-session-input">
+            </div>
+
+            <div class="profile-session-actions">
+                <button type="submit"
+                    class="profile-session-btn profile-session-btn-primary">
+                    <i class="fas fa-check"></i> Demander
+                </button>
+                <button type="button" id="btn-close-modal"
+                    class="profile-session-btn profile-session-btn-secondary">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('session-modal');
+    const btnOpen = document.getElementById('btn-request-session');
+    const btnClose = document.getElementById('btn-close-modal');
+
+    if (btnOpen) {
+        btnOpen.addEventListener('click', function () {
+            modal.style.display = 'flex';
+        });
+    }
+
+    btnClose.addEventListener('click', function () {
+        modal.style.display = 'none';
+    });
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+        }
+    });
+</script>
+{% endif %}
+
+{% endblock %}
+
+{% block widgets %}{% endblock %}

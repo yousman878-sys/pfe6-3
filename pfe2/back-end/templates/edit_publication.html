@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-page-wrap">
+    <div class="pub-card form-card">
+        <h2 class="form-title form-title-left">Modifier la publication</h2>
+        <form method="POST" class="form-layout-compact">
+            <div class="form-group">
+                <label>Titre</label>
+                <input type="text" name="title" value="{{ pub.title }}" required>
+            </div>
+            <div class="form-group">
+                <label>Catégorie</label>
+                <input type="text" name="category" value="{{ pub.category }}">
+            </div>
+            <div class="form-group">
+                <label>Contenu</label>
+                <textarea name="content" rows="8" required>{{ pub.content }}</textarea>
+                <small class="form-help">Vous pouvez aussi utiliser des hashtags: #python #design</small>
+            </div>
+            <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary btn-block">Enregistrer</button>
+                <a href="{{ url_for('profile', user_id=pub.user_id) }}" class="btn btn-secondary btn-block">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

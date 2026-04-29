@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+{% block layout_mode %}auth{% endblock %}
+
+{% block content %}
+<div class="auth-card pub-card onboarding-card">
+  <div class="onboarding-header">
+    <div class="onboarding-icon"><i class="fas fa-rocket"></i></div>
+    <h2>Bienvenue sur EduShare !</h2>
+    <p class="auth-subtitle">Dites-nous en plus sur vous pour personnaliser votre expérience.</p>
+  </div>
+
+  <form action="{{ url_for('onboarding') }}" method="POST" class="auth-form onboarding-form">
+
+    <!-- Status -->
+    <div class="form-group">
+      <label class="onboarding-section-label">
+        <i class="fas fa-user-tag"></i> Quel est votre statut ?
+      </label>
+      <div class="onboarding-chips-wrap">
+        {% for s in statuses %}
+        <label class="chip-label chip-status">
+          <input type="radio" name="status" value="{{ s }}" {% if selected_status == s or (not selected_status and loop.first) %}checked{% endif %}>
+          <span>{{ s }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="onboarding-divider"></div>
+
+    <!-- Level -->
+    <div class="form-group">
+      <label class="onboarding-section-label">
+        <i class="fas fa-layer-group"></i> Quel est votre niveau ?
+      </label>
+      <div class="onboarding-chips-wrap">
+        {% for l in levels %}
+        <label class="chip-label chip-status">
+          <input type="radio" name="level" value="{{ l }}" {% if selected_level == l or (not selected_level and loop.first) %}checked{% endif %}>
+          <span>{{ l }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="onboarding-divider"></div>
+
+    <!-- Objective -->
+    <div class="form-group">
+      <label class="onboarding-section-label">
+        <i class="fas fa-bullseye"></i> Quel est votre objectif principal ?
+      </label>
+      <div class="onboarding-chips-wrap">
+        {% for obj in objectives %}
+        <label class="chip-label chip-status">
+          <input type="radio" name="objective" value="{{ obj }}" {% if selected_objective == obj or (not selected_objective and loop.first) %}checked{% endif %}>
+          <span>{{ obj }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="onboarding-divider"></div>
+
+    <!-- Interests -->
+    <div class="form-group">
+      <label class="onboarding-section-label">
+        <i class="fas fa-heart"></i> Quels sont vos centres d'intérêt ?
+        <small class="form-help"> (choisissez-en plusieurs)</small>
+      </label>
+      <div class="onboarding-chips-wrap">
+        {% for interest in interests %}
+        <label class="chip-label chip-interest">
+          <input type="checkbox" name="interests" value="{{ interest }}" {% if interest in selected_interests %}checked{% endif %}>
+          <span>{{ interest }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="onboarding-divider"></div>
+
+    <!-- Preferred formats -->
+    <div class="form-group">
+      <label class="onboarding-section-label">
+        <i class="fas fa-photo-video"></i> Quels formats préférez-vous ?
+        <small class="form-help"> (choisissez-en plusieurs)</small>
+      </label>
+      <div class="onboarding-chips-wrap">
+        {% for f in formats %}
+        <label class="chip-label chip-interest">
+          <input type="checkbox" name="preferred_format" value="{{ f }}" {% if f in selected_formats %}checked{% endif %}>
+          <span>{{ f }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block auth-submit-btn onboarding-submit">
+      <i class="fas fa-check-circle"></i> Commencer l'aventure
+    </button>
+  </form>
+</div>
+{% endblock %}
+
+{% block widgets %}{% endblock %}

@@ -1,0 +1,773 @@
+{% extends "layout.html" %}
+
+{% block title %}Conversation avec {{ other_user.username }} - EduShare{% endblock %}
+
+{% block content %}
+<div class="conversation-container conversation-hub">
+    <aside class="conversation-list-panel">
+        <div class="conversation-list-header">
+            <h2>Discussions</h2>
+            <span>{{ contacts_info|length }} conversation{{ 's' if contacts_info|length > 1 else '' }}</span>
+        </div>
+
+        <div class="conversation-search">
+            <i class="fas fa-search"></i>
+            <input type="search" placeholder="Rechercher une conversation">
+        </div>
+
+        <div class="contacts-list">
+            {% for item in contacts_info %}
+            {% set contact = item.user %}
+            {% set last = item.last_message %}
+            <a href="{{ url_for('conversation', user_id=contact.id) }}"
+                class="contact-item {% if contact.id == active_user_id %}active{% endif %}">
+                <div class="contact-avatar">
+                    <img src="{{ url_for('static', filename='uploads/' + (contact.profile_pic or 'default.jpg')) }}"
+                        alt="{{ contact.username }}"
+                        onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                </div>
+                <div class="contact-info">
+                    <h3>{{ contact.username }}</h3>
+                    <p>{{ last.content or 'Fichier partagé' }}</p>
+                </div>
+                <small>{{ last.timestamp.strftime('%d/%m') }}</small>
+            </a>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <div class="card conversation-card">
+        <!-- Header avec info utilisateur et boutons d'action -->
+        <div class="card-header conversation-header">
+            <div class="header-left">
+                <a href="{{ url_for('messages') }}" class="back-btn" title="Retour">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div class="header-user">
+                    <img src="{{ url_for('static', filename='uploads/' + other_user.profile_pic) }}"
+                        alt="{{ other_user.username }}"
+                        onerror="this.src='https://ui-avatars.com/api/?name={{ other_user.username }}&background=random'"
+                        class="user-avatar">
+                    <div class="user-info">
+                        <h2>{{ other_user.username }}</h2>
+                        {% if other_user.is_responsible %}
+                        <span class="badge-responsible">
+                            <i class="fas fa-check-circle"></i> Responsable
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Boutons d'action -->
+            <div class="header-actions">
+                <a href="{{ url_for('profile', user_id=other_user.id) }}" class="btn-action" title="Voir le profil">
+                    <i class="fas fa-user"></i>
+                </a>
+                {% if other_user.is_responsible %}
+                <button type="button" class="btn-action btn-session-primary" id="btn-request-session-chat" 
+                        title="Demander une session">
+                    <i class="fas fa-calendar-plus"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Zone de messages -->
+        <div class="chat-history" id="chatHistory">
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="message-wrapper {% if msg.sender_id == current_user.id %}sent{% else %}received{% endif %}">
+                    <div class="message-bubble">
+                        {% if msg.content %}
+                        <p>{{ msg.content }}</p>
+                        {% endif %}
+
+                        {% if msg.file_path %}
+                        <div class="message-file">
+                            <a href="{{ url_for('static', filename=msg.file_path) }}" target="_blank">
+                                <i class="fas fa-file-download"></i> Télécharger
+                            </a>
+                        </div>
+                        {% endif %}
+                        <small class="msg-time">{{ msg.timestamp.strftime('%d/%m %H:%M') }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-comments"></i>
+                    <p>Aucun message. Commencez la conversation!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Zone de saisie -->
+        <div class="chat-input-area">
+            <form action="{{ url_for('conversation', user_id=other_user.id) }}" method="POST"
+                enctype="multipart/form-data" class="chat-form">
+                <div class="input-group">
+                    <label for="file-upload" class="file-btn" title="Joindre un fichier">
+                        <i class="fas fa-paperclip"></i>
+                    </label>
+                    <input type="file" name="file" id="file-upload">
+                    <textarea name="content" placeholder="Écrire un message..." rows="1" class="message-input"></textarea>
+                    <button type="submit" class="btn-send" title="Envoyer">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div id="file-name-display" class="file-name-display"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour demander une session depuis la conversation -->
+{% if current_user.is_authenticated and current_user.id != other_user.id and other_user.is_responsible %}
+<div id="session-modal-chat" class="modal-session">
+    <div class="modal-content-session">
+        <div class="modal-header-session">
+            <h3>Demander une session avec {{ other_user.username }}</h3>
+            <button type="button" class="btn-close-modal-chat" aria-label="Fermer">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <form action="{{ url_for('request_session', res_id=other_user.id) }}" method="POST" class="session-form">
+            <div class="form-group">
+                <label for="scheduled-time-chat">Date et heure:</label>
+                <input type="datetime-local" id="scheduled-time-chat" name="scheduled_time" required>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Demander
+                </button>
+                <button type="button" class="btn btn-secondary btn-close-modal-chat">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    /* Conversation Container */
+    .conversation-container {
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+        min-height: calc(100vh - 100px);
+    }
+
+    .conversation-card {
+        width: 100%;
+        max-width: 900px;
+        height: calc(100vh - 140px);
+        display: flex;
+        flex-direction: column;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Header */
+    .conversation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-white);
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+    }
+
+    .back-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: var(--text-main);
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+        border: none;
+        background: transparent;
+    }
+
+    .back-btn:hover {
+        background: var(--bg-main);
+    }
+
+    .header-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--primary);
+    }
+
+    .user-info h2 {
+        margin: 0;
+        font-size: 18px;
+        color: var(--text-main);
+    }
+
+    .badge-responsible {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: #28a745;
+        font-weight: 600;
+        margin-top: 2px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--bg-main);
+        color: var(--text-main);
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-action:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-session-primary {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-session-primary:hover {
+        background: #218838;
+    }
+
+    /* Chat History */
+    .chat-history {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #fafafa;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--text-muted);
+        gap: 12px;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        opacity: 0.3;
+    }
+
+    .message-wrapper {
+        display: flex;
+        margin-bottom: 12px;
+    }
+
+    .message-wrapper.sent {
+        justify-content: flex-end;
+    }
+
+    .message-wrapper.received {
+        justify-content: flex-start;
+    }
+
+    .message-bubble {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        position: relative;
+        word-wrap: break-word;
+        animation: messageSlide 0.3s ease-out;
+    }
+
+    @keyframes messageSlide {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .message-wrapper.sent .message-bubble {
+        background: var(--primary);
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .message-wrapper.received .message-bubble {
+        background: white;
+        color: var(--text-main);
+        border-bottom-left-radius: 4px;
+        border: 1px solid var(--border);
+    }
+
+    .message-bubble p {
+        margin: 0 0 6px 0;
+        line-height: 1.4;
+    }
+
+    .message-file {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .message-wrapper.received .message-file {
+        border-top-color: var(--border);
+    }
+
+    .message-file a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        text-decoration: none;
+        color: inherit;
+        font-weight: 600;
+        transition: opacity 0.2s;
+    }
+
+    .message-file a:hover {
+        opacity: 0.8;
+    }
+
+    .msg-time {
+        display: block;
+        font-size: 11px;
+        margin-top: 6px;
+        opacity: 0.7;
+    }
+
+    .message-wrapper.sent .msg-time {
+        text-align: right;
+    }
+
+    /* Chat Input Area */
+    .chat-input-area {
+        padding: 16px 20px;
+        border-top: 1px solid var(--border);
+        background: var(--bg-white);
+    }
+
+    .chat-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .input-group {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    .file-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        background: var(--bg-main);
+        border-radius: 50%;
+        color: var(--primary);
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.2s;
+        border: none;
+    }
+
+    .file-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    #file-upload {
+        display: none;
+    }
+
+    .message-input {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 10px 16px;
+        resize: none;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text-main);
+        transition: border-color 0.2s, box-shadow 0.2s;
+        max-height: 120px;
+    }
+
+    .message-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    }
+
+    .btn-send {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.2s;
+    }
+
+    .btn-send:hover {
+        background: var(--primary-hover);
+        transform: scale(1.05);
+    }
+
+    .btn-send:active {
+        transform: scale(0.95);
+    }
+
+    .file-name-display {
+        font-size: 13px;
+        color: #28a745;
+        display: none;
+        padding-left: 10px;
+        font-weight: 600;
+    }
+
+    /* Modal Session */
+    .modal-session {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-session.active {
+        display: flex;
+    }
+
+    .modal-content-session {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        max-width: 500px;
+        width: 100%;
+        animation: modalSlide 0.3s ease-out;
+    }
+
+    @keyframes modalSlide {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header-session {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header-session h3 {
+        margin: 0;
+        font-size: 18px;
+        color: var(--text-main);
+    }
+
+    .btn-close-modal-chat {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: color 0.2s;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-close-modal-chat:hover {
+        color: var(--text-main);
+    }
+
+    .session-form {
+        padding: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 14px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+        color: var(--text-main);
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+        background: var(--bg-main);
+        color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+        background: var(--border);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .conversation-container {
+            padding: 0;
+        }
+
+        .conversation-card {
+            max-width: 100%;
+            height: calc(100vh - 60px);
+            border-radius: 0;
+        }
+
+        .conversation-header {
+            padding: 12px 16px;
+        }
+
+        .header-user {
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+        }
+
+        .user-info h2 {
+            font-size: 16px;
+        }
+
+        .message-bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+
+        .chat-history {
+            padding: 16px 12px;
+        }
+
+        .header-actions {
+            gap: 4px;
+        }
+
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            font-size: 14px;
+        }
+
+        .modal-content-session {
+            max-width: 90%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .conversation-header {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-left {
+            width: 100%;
+        }
+
+        .header-user {
+            width: 100%;
+        }
+
+        .message-bubble {
+            max-width: 95%;
+            font-size: 13px;
+        }
+
+        .chat-input-area {
+            padding: 12px 16px;
+        }
+
+        .input-group {
+            gap: 8px;
+        }
+
+        .file-btn, .btn-send {
+            width: 34px;
+            height: 34px;
+            font-size: 14px;
+        }
+    }
+</style>
+
+<script>
+    // Auto-scroll to latest message
+    const chatHistory = document.getElementById('chatHistory');
+    if (chatHistory) {
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+
+    // File upload display
+    const fileInput = document.getElementById('file-upload');
+    const fileDisplay = document.getElementById('file-name-display');
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                fileDisplay.textContent = '📎 ' + this.files[0].name;
+                fileDisplay.style.display = 'block';
+            } else {
+                fileDisplay.style.display = 'none';
+            }
+        });
+    }
+
+    // Modal Session Management
+    const modalSession = document.getElementById('session-modal-chat');
+    const btnRequestSession = document.getElementById('btn-request-session-chat');
+    const btnCloseModal = document.querySelectorAll('.btn-close-modal-chat');
+
+    if (btnRequestSession) {
+        btnRequestSession.addEventListener('click', function() {
+            modalSession.classList.add('active');
+        });
+    }
+
+    btnCloseModal.forEach(btn => {
+        btn.addEventListener('click', function() {
+            modalSession.classList.remove('active');
+        });
+    });
+
+    if (modalSession) {
+        modalSession.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    }
+
+    // Auto-expand textarea
+    const textarea = document.querySelector('.message-input');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                textarea.form.submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

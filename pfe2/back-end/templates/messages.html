@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block title %}Messages - EduShare{% endblock %}
+
+{% block content %}
+<div class="conversation-container conversation-hub">
+    <aside class="conversation-list-panel">
+        <div class="conversation-list-header">
+            <h2>Discussions</h2>
+            <span>{{ contacts_info|length }} conversation{{ 's' if contacts_info|length > 1 else '' }}</span>
+        </div>
+
+        <div class="conversation-search">
+            <i class="fas fa-search"></i>
+            <input type="search" placeholder="Rechercher une conversation">
+        </div>
+
+        <div class="contacts-list">
+            {% if contacts_info %}
+            {% for item in contacts_info %}
+            {% set contact = item.user %}
+            {% set last = item.last_message %}
+            <a href="{{ url_for('conversation', user_id=contact.id) }}" class="contact-item">
+                <div class="contact-avatar">
+                    <img src="{{ url_for('static', filename='uploads/' + (contact.profile_pic or 'default.jpg')) }}"
+                        alt="{{ contact.username }}"
+                        onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                </div>
+                <div class="contact-info">
+                    <h3>{{ contact.username }}</h3>
+                    <p>{{ last.content or 'Fichier partagé' }}</p>
+                </div>
+                <small>{{ last.timestamp.strftime('%d/%m') }}</small>
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state conversation-empty-small">
+                <i class="fas fa-comments"></i>
+                <p>Aucune conversation pour le moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </aside>
+
+    <section class="conversation-placeholder-panel">
+        <div class="conversation-placeholder">
+            <i class="fas fa-comment-dots"></i>
+            <h2>Sélectionnez une discussion</h2>
+            <p>Vos conversations restent à gauche, et l'échange actif s'ouvre ici.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}

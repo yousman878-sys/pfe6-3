@@ -1,0 +1,164 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ group.name }} - EduShare{% endblock %}
+
+{% block content %}
+    <div class="view-group-page">
+        <div class="group-hero">
+            <div class="group-info">
+                <h1>{{ group.name }}</h1>
+                <p class="skill-badge">Compétence: <strong>{{ group.skill.name }}</strong></p>
+                {% if group.description %}
+                <p class="group-description">{{ group.description }}</p>
+                {% endif %}
+                
+                <div class="group-stats">
+                    <div class="stat">
+                        <span class="stat-value">{{ members|length }}/{{ group.max_members }}</span>
+                        <span class="stat-label">Membres</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ group.responsible.username }}</span>
+                        <span class="stat-label">Responsable</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">{{ group.created_at.strftime('%d/%m/%Y') }}</span>
+                        <span class="stat-label">Créé le</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <div class="group-actions-hero">
+                {% set is_member = members|selectattr('user_id', 'equalto', current_user.id)|list|length > 0 %}
+                {% set is_responsible = group.responsible_id == current_user.id %}
+                
+                {% if is_member or is_responsible %}
+                    <div class="group-hero-actions-row">
+                        {% if is_member %}
+                        <span class="badge-member">
+                            <i class="fas fa-check-circle"></i> Vous êtes membre
+                        </span>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('group_discussion', group_id=group.id) }}" class="btn group-hero-btn group-action-btn">
+                            <i class="fas fa-comments"></i> Discussion du Groupe
+                        </a>
+                        
+                        {% if is_responsible %}
+                        <a href="{{ url_for('group_members', group_id=group.id) }}" class="btn group-hero-btn group-action-btn">
+                            <i class="fas fa-users"></i> Gérer Membres
+                        </a>
+                        {% endif %}
+                    </div>
+                {% elif members|length < group.max_members %}
+                    <form method="POST" action="{{ url_for('join_group', group_id=group.id) }}" class="group-join-form">
+                        <button type="submit" class="btn group-hero-btn group-action-btn">
+                            <i class="fas fa-plus"></i> Rejoindre le Groupe
+                        </button>
+                    </form>
+                {% else %}
+                    <span class="badge-full">
+                        <i class="fas fa-times-circle"></i> Groupe Plein
+                    </span>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="group-actions-hero">
+                <a href="{{ url_for('login') }}" class="btn group-hero-btn group-action-btn">
+                    <i class="fas fa-sign-in-alt"></i> Connexion Requise
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Membres -->
+        <section class="group-section">
+            <h2><i class="fas fa-users"></i> Membres ({{ members|length }})</h2>
+            {% if members %}
+                <div class="members-grid">
+                    <!-- Responsable en premier -->
+                    <div class="member-card responsable">
+                        <div class="member-avatar">
+                            <img src="{{ url_for('static', filename='uploads/' + group.responsible.profile_pic) }}" 
+                                 alt="{{ group.responsible.username }}"
+                                 onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                            <span class="badge-responsable">Responsable</span>
+                        </div>
+                        <div class="member-info">
+                            <h4>
+                                <a href="{{ url_for('profile', user_id=group.responsible.id) }}">
+                                    {{ group.responsible.username }}
+                                </a>
+                            </h4>
+                            <p class="member-role">Responsable de {{ group.skill.name }}</p>
+                            {% if group.responsible.bio %}
+                            <p class="member-bio">{{ group.responsible.bio[:80] }}...</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Autres membres -->
+                    {% for member in members %}
+                    <div class="member-card">
+                        <div class="member-avatar">
+                            <img src="{{ url_for('static', filename='uploads/' + member.user.profile_pic) }}" 
+                                 alt="{{ member.user.username }}"
+                                 onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                        </div>
+                        <div class="member-info">
+                            <h4>
+                                <a href="{{ url_for('profile', user_id=member.user.id) }}">
+                                    {{ member.user.username }}
+                                </a>
+                            </h4>
+                            <p class="member-joined">Rejoint le {{ member.joined_at.strftime('%d/%m/%Y') }}</p>
+                            {% if member.user.bio %}
+                            <p class="member-bio">{{ member.user.bio[:80] }}...</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <p>Aucun membre pour le moment</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Sessions associées -->
+        {% if group.calendar_sessions %}
+        <section class="group-section">
+            <h2><i class="fas fa-calendar"></i> Sessions ({{ group.calendar_sessions|length }})</h2>
+            <div class="sessions-list">
+                {% for session in group.calendar_sessions %}
+                <div class="session-item">
+                    <div class="session-date">
+                        <span class="month">{{ session.session_date.strftime('%b') }}</span>
+                        <span class="day">{{ session.session_date.strftime('%d') }}</span>
+                        <span class="time">{{ session.session_date.strftime('%H:%M') }}</span>
+                    </div>
+                    <div class="session-details">
+                        {% if session.description %}
+                        <p>{{ session.description }}</p>
+                        {% endif %}
+                        {% if session.location %}
+                        <p><i class="fas fa-map-marker-alt"></i> {{ session.location }}</p>
+                        {% endif %}
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('request_calendar_session', calendar_id=session.id) }}" class="session-request-form">
+                        <button type="submit" class="btn btn-small btn-secondary">
+                            Demander l'accès
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+{% endblock %}

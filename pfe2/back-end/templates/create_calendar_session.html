@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+
+{% block title %}Créer une Session - EduShare{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="create-session-page">
+        <div class="session-form-card">
+            <h1>Créer une Session</h1>
+            <p class="subtitle">Organisez une session de formation ou de partage pour vos participants</p>
+
+            <form method="POST" class="session-form">
+                <div class="form-group">
+                    <label for="group_id">Groupe associé (optionnel)</label>
+                    <select id="group_id" name="group_id">
+                        <option value="">Aucun groupe (session libre)</option>
+                        {% for group in groups %}
+                        <option value="{{ group.id }}">{{ group.name }} ({{ group.skill.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="session_date">Date et Heure *</label>
+                    <input type="datetime-local" id="session_date" name="session_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description (optionnel)</label>
+                    <textarea id="description" name="description" rows="4"
+                              placeholder="Décrivez le contenu et les objectifs de cette session..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Lieu (optionnel)</label>
+                    <input type="text" id="location" name="location" 
+                           placeholder="Ex: Salle 101, En ligne via Zoom..."
+                           maxlength="200">
+                </div>
+
+                <div class="form-group">
+                    <label for="max_participants">Nombre maximum de participants</label>
+                    <input type="number" id="max_participants" name="max_participants" value="10" 
+                           min="1" max="100">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Créer la Session
+                    </button>
+                    <a href="{{ url_for('responsible_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.create-session-page {
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.session-form-card {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.session-form-card h1 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.session-form .form-group {
+    margin-bottom: 20px;
+}
+
+.session-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.session-form input,
+.session-form textarea,
+.session-form select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.session-form input:focus,
+.session-form textarea:focus,
+.session-form select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    flex: 1;
+    justify-content: center;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des Demandes de Compétences - EduShare{% endblock %}
+
+{% block content %}
+<div class="admin-page admin-skill-page">
+    <div class="admin-page-header admin-page-header-row">
+        <h1>Gestion des Demandes de Compétences</h1>
+        <form action="{{ url_for('approve_all_skills') }}" method="POST"
+            onsubmit="return confirm('Êtes-vous sûr de vouloir approuver TOUTES les demandes en attente ?');">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-check-double"></i> Tout Approuver
+            </button>
+        </form>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="pending">
+            <i class="fas fa-clock"></i> En attente ({{ pending_requests|length }})
+        </button>
+        <button class="tab-btn" data-tab="approved">
+            <i class="fas fa-check-circle"></i> Approuvées ({{ approved_requests|length }})
+        </button>
+        <button class="tab-btn" data-tab="rejected">
+            <i class="fas fa-times-circle"></i> Rejetées ({{ rejected_requests|length }})
+        </button>
+    </div>
+
+    <div class="tab-content active" id="pending">
+        <h2 class="admin-subtitle">Demandes en Attente</h2>
+        {% if pending_requests %}
+        <div class="admin-request-list">
+            {% for req in pending_requests %}
+            <div class="glass-card admin-request-card">
+                <div class="request-content">
+                    <h3>{{ req.skill_name }}</h3>
+                    <p class="user-info">
+                        <strong>Utilisateur:</strong>
+                        <a href="{{ url_for('profile', user_id=req.user_id) }}">{{ req.user.username }}</a>
+                    </p>
+                    {% if req.skill_description %}
+                    <p class="description">{{ req.skill_description }}</p>
+                    {% endif %}
+                    <p class="timestamp">Demandée le {{ req.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                </div>
+
+                <div class="request-actions">
+                    <form method="POST" action="{{ url_for('approve_skill_request', request_id=req.id) }}">
+                        <button type="submit" class="btn btn-success btn-small">
+                            <i class="fas fa-check"></i> Approuver
+                        </button>
+                    </form>
+
+                    <button class="btn btn-danger btn-small reject-request-btn" data-request-id="{{ req.id }}">
+                        <i class="fas fa-times"></i> Rejeter
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="admin-empty-state">
+            <i class="fas fa-check-circle"></i>
+            <p>Aucune demande en attente</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-content" id="approved">
+        <h2 class="admin-subtitle">Demandes Approuvées</h2>
+        {% if approved_requests %}
+        <div class="admin-request-list">
+            {% for req in approved_requests %}
+            <div class="glass-card admin-request-card approved">
+                <div class="request-content">
+                    <h3>{{ req.skill_name }}</h3>
+                    <p class="user-info">
+                        <strong>Utilisateur:</strong>
+                        <a href="{{ url_for('profile', user_id=req.user_id) }}">{{ req.user.username }}</a>
+                    </p>
+                    <p class="timestamp">Approuvée le {{ req.reviewed_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="admin-muted-center">Aucune demande approuvée</p>
+        {% endif %}
+    </div>
+
+    <div class="tab-content" id="rejected">
+        <h2 class="admin-subtitle">Demandes Rejetées</h2>
+        {% if rejected_requests %}
+        <div class="admin-request-list">
+            {% for req in rejected_requests %}
+            <div class="glass-card admin-request-card rejected">
+                <div class="request-content">
+                    <h3>{{ req.skill_name }}</h3>
+                    <p class="user-info">
+                        <strong>Utilisateur:</strong>
+                        <a href="{{ url_for('profile', user_id=req.user_id) }}">{{ req.user.username }}</a>
+                    </p>
+                    {% if req.reason %}
+                    <p class="rejection-reason">Raison: {{ req.reason }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="admin-muted-center">Aucune demande rejetée</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal" id="rejectModal">
+    <div class="modal-content admin-reject-modal">
+        <div class="modal-header admin-reject-modal-header">
+            <h2>Rejeter la Demande</h2>
+            <button type="button" class="close-btn" onclick="closeRejectModal()">&times;</button>
+        </div>
+        <form id="rejectForm" method="POST">
+            <div class="form-group">
+                <label for="reason">Raison du rejet (optionnel)</label>
+                <textarea id="reason" name="reason" rows="4" placeholder="Expliquez pourquoi vous rejetez cette demande..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeRejectModal()">Annuler</button>
+                <button type="submit" class="btn btn-danger">Confirmer le Rejet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showRejectModal(requestId) {
+        const modal = document.getElementById('rejectModal');
+        const form = document.getElementById('rejectForm');
+        form.action = `/admin/skill_request/${requestId}/reject`;
+        modal.classList.add('show');
+        document.getElementById('reason').value = '';
+    }
+
+    function closeRejectModal() {
+        document.getElementById('rejectModal').classList.remove('show');
+    }
+
+    document.querySelectorAll('.reject-request-btn').forEach((button) => {
+        button.addEventListener('click', () => {
+            const requestId = button.dataset.requestId;
+            showRejectModal(requestId);
+        });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+
+    document.getElementById('rejectModal').addEventListener('click', (e) => {
+        if (e.target.id === 'rejectModal') {
+            closeRejectModal();
+        }
+    });
+</script>
+{% endblock %}

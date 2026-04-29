@@ -1,0 +1,376 @@
+{% extends "layout.html" %}
+
+{% block title %}Gérer - {{ group.name }} - EduShare{% endblock %}
+
+{% block content %}
+<style>
+.group-members-container {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.members-header {
+    background: linear-gradient(135deg, var(--primary), #357abd);
+    color: white;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.members-header h1 {
+    margin: 0;
+}
+
+.members-header a {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.3s;
+}
+
+.members-header a:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.members-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.members-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.member-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 6px;
+    border: 1px solid #eee;
+}
+
+.member-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.member-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.member-details {
+    flex: 1;
+}
+
+.member-name {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.member-role {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.member-joined {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.member-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-action {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.3s;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-action:hover {
+    background: #c82333;
+}
+
+.btn-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.add-members-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(61, 90, 153, 0.1);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.btn-primary:hover {
+    background: #2d5fa3;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state i {
+    font-size: 48px;
+    opacity: 0.3;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.capacity-info {
+    background: #e8f4f8;
+    border-left: 4px solid var(--primary);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.capacity-info strong {
+    color: #333;
+}
+
+.capacity-bar {
+    background: #ddd;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.capacity-fill {
+    background: var(--primary);
+    height: 100%;
+    transition: width 0.3s;
+}
+
+.capacity-full {
+    background: #dc3545;
+}
+
+.capacity-full .capacity-fill {
+    background: #dc3545;
+}
+</style>
+
+<div class="group-members-container">
+    <div class="members-header">
+        <div>
+            <h1>{{ group.name }}</h1>
+            <p class="members-subtitle">Gestion des membres</p>
+        </div>
+        <a href="{{ url_for('group_discussion', group_id=group.id) }}">
+            <i class="fas fa-comments"></i> Discussion
+        </a>
+    </div>
+
+    <!-- Capacité du groupe -->
+    <div class="members-section">
+        <div class="capacity-info">
+            <strong>Capacité du groupe</strong><br>
+            {{ members|length }}/{{ group.max_members }} membres
+            <div class="capacity-bar {% if members|length >= group.max_members %}capacity-full{% endif %}">
+                <div class="capacity-fill" style="width: {{ (members|length / group.max_members * 100)|int }}%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des membres actuels -->
+    <div class="members-section">
+        <h2 class="section-title">
+            <i class="fas fa-users"></i> Membres ({{ members|length }})
+        </h2>
+        
+        {% if members %}
+        <div class="members-list">
+            <!-- Responsable -->
+            <div class="member-item member-item-responsible">
+                <div class="member-avatar">
+                    <img src="{{ url_for('static', filename='uploads/' + group.responsible.profile_pic) }}"
+                         alt="{{ group.responsible.username }}"
+                         onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                </div>
+                <div class="member-details">
+                    <a href="{{ url_for('profile', user_id=group.responsible.id) }}" class="member-name member-name-responsible">
+                        {{ group.responsible.username }}
+                    </a>
+                    <div class="member-role">
+                        <span class="btn-badge">Responsable</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Autres membres -->
+            {% for member in members %}
+            <div class="member-item">
+                <div class="member-avatar">
+                    <img src="{{ url_for('static', filename='uploads/' + member.user.profile_pic) }}"
+                         alt="{{ member.user.username }}"
+                         onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                </div>
+                <div class="member-details">
+                    <a href="{{ url_for('profile', user_id=member.user.id) }}" class="member-name member-name-default">
+                        {{ member.user.username }}
+                    </a>
+                    <div class="member-joined">
+                        Rejoint le {{ member.joined_at.strftime('%d/%m/%Y à %H:%M') }}
+                    </div>
+                </div>
+                <div class="member-actions">
+                    <form method="POST" class="inline-form" onsubmit="return confirm('Êtes-vous sûr de vouloir retirer ce membre?');">
+                        <input type="hidden" name="action" value="remove_member">
+                        <input type="hidden" name="user_id" value="{{ member.user.id }}">
+                        <button type="submit" class="btn-action">
+                            <i class="fas fa-trash"></i> Retirer
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <p>Aucun membre dans ce groupe pour le moment</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Ajouter un membre (si place disponible) -->
+    {% if members|length < group.max_members %}
+    <div class="add-members-section">
+        <h2 class="section-title">
+            <i class="fas fa-user-plus"></i> Ajouter un membre
+        </h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="user_id">Sélectionner un utilisateur</label>
+                <select name="user_id" id="user_id" required>
+                    <option value="">-- Choisir un utilisateur --</option>
+                    {% for user in all_users %}
+                        {% if not user_ids or user.id not in user_ids %}
+                        <option value="{{ user.id }}">{{ user.username }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <input type="hidden" name="action" value="add_member">
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-plus"></i> Ajouter
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Afficher les utilisateurs disponibles
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('user_id');
+    
+    // Filtrer les utilisateurs déjà membres
+    const memberUserIds = [
+        {% for member in members %}
+        {{ member.user.id }},
+        {% endfor %}
+        {{ group.responsible.id }}
+    ];
+    
+    Array.from(select.options).forEach(option => {
+        if (option.value && memberUserIds.includes(parseInt(option.value))) {
+            option.disabled = true;
+            option.textContent += ' (déjà membre)';
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "layout.html" %}
+
+{% block title %}Paramètres - EduShare{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <div class="settings-container">
+        <div class="settings-header">
+            <h1>⚙️ Paramètres du Compte</h1>
+            <p class="settings-subtitle">Gérez votre compte, votre sécurité et vos préférences</p>
+        </div>
+
+        <!-- Security Section -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2><i class="fas fa-lock"></i> Sécurité</h2>
+                <p class="settings-card-desc">Modifiez votre mot de passe et protégez votre compte</p>
+            </div>
+            <form method="POST" action="{{ url_for('update_settings') }}" class="settings-form">
+                <input type="hidden" name="action" value="change_password">
+                
+                <div class="form-group">
+                    <label for="old_password">Ancien mot de passe *</label>
+                    <input type="password" id="old_password" name="old_password" required placeholder="Entrez votre mot de passe actuel">
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password">Nouveau mot de passe *</label>
+                    <input type="password" id="new_password" name="new_password" required placeholder="Créez un nouveau mot de passe" 
+                           minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+"
+                           oninput="checkPasswordStrength(this.value)">
+                    <div class="password-requirements">
+                        <small>Le mot de passe doit contenir :</small>
+                        <ul>
+                            <li id="req-length">Au moins 8 caractères</li>
+                            <li id="req-upper">Au moins une majuscule</li>
+                            <li id="req-lower">Au moins une minuscule</li>
+                            <li id="req-digit">Au moins un chiffre</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirmer le mot de passe *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirmez votre nouveau mot de passe">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-check"></i> Mettre à jour le Mot de Passe
+                </button>
+            </form>
+        </div>
+
+        <!-- Notifications Section -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2><i class="fas fa-bell"></i> Notifications</h2>
+                <p class="settings-card-desc">Choisissez comment vous être informé des activités</p>
+            </div>
+            <div class="settings-form">
+                <div class="settings-checkbox-group">
+                    <label class="settings-checkbox">
+                        <input type="checkbox" checked disabled>
+                        <span class="checkbox-label">
+                            <strong>Notifications par email</strong>
+                            <small>Activé par défaut - Recevez les mises à jour importantes</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="settings-checkbox-group">
+                    <label class="settings-checkbox">
+                        <input type="checkbox" checked>
+                        <span class="checkbox-label">
+                            <strong>Notifications de messages privés</strong>
+                            <small>Soyez alerté lorsque vous recevez un nouveau message</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="settings-checkbox-group">
+                    <label class="settings-checkbox">
+                        <input type="checkbox" checked>
+                        <span class="checkbox-label">
+                            <strong>Notifications de groupes</strong>
+                            <small>Soyez informé des mises à jour de vos groupes</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="settings-checkbox-group mb-0">
+                    <label class="settings-checkbox">
+                        <input type="checkbox" checked>
+                        <span class="checkbox-label">
+                            <strong>Notifications de sessions</strong>
+                            <small>Recevez des alertes pour vos demandes de session</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Section -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2><i class="fas fa-eye-slash"></i> Confidentialité</h2>
+                <p class="settings-card-desc">Contrôlez la visibilité de votre profil</p>
+            </div>
+            <div class="settings-form">
+                <div class="settings-radio-group">
+                    <label class="settings-radio">
+                        <input type="radio" name="privacy" value="public" checked>
+                        <span class="radio-label">
+                            <strong>Profil Public</strong>
+                            <small>Votre profil et vos compétences sont visibles par tous</small>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="settings-radio-group">
+                    <label class="settings-radio">
+                        <input type="radio" name="privacy" value="private">
+                        <span class="radio-label">
+                            <strong>Profil Privé</strong>
+                            <small>Seuls vos contacts peuvent voir votre profil</small>
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-secondary btn-block">
+                    <i class="fas fa-save"></i> Enregistrer les Paramètres de Confidentialité
+                </button>
+            </div>
+        </div>
+
+        <!-- Hidden Feed Content -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <h2><i class="fas fa-eye-slash"></i> Contenus Masqués</h2>
+                <p class="settings-card-desc">Restaurez les publications que vous avez retirées de votre fil</p>
+            </div>
+            <div class="settings-form">
+                {% if hidden_reports %}
+                <div class="hidden-posts-list">
+                    {% for report in hidden_reports %}
+                    {% if report.reported_publication %}
+                    <div class="hidden-post-row">
+                        <div>
+                            <strong>{{ report.reported_publication.title }}</strong>
+                            <small class="hidden-post-meta">{{ report.reported_publication.author.username }} · {{ report.timestamp.strftime('%d/%m/%Y %H:%M') }}</small>
+                        </div>
+                        <form method="POST" action="{{ url_for('unhide_publication', pub_id=report.reported_publication.id) }}">
+                            <button type="submit" class="btn btn-secondary btn-small">
+                                <i class="fas fa-undo"></i> Réafficher
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune publication masquée pour le moment.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-card settings-danger-zone">
+            <div class="settings-card-header danger">
+                <h2><i class="fas fa-exclamation-triangle"></i> Zone de Danger</h2>
+                <p class="settings-card-desc">Actions irréversibles - Procédez avec prudence</p>
+            </div>
+            <div class="settings-form">
+                <p class="settings-danger-warning">
+                    ⚠️ La suppression de votre compte est <strong>définitive et irréversible</strong>. Toutes vos données, publications et messages seront supprimés.
+                </p>
+                <form method="POST" action="{{ url_for('update_settings') }}" onsubmit="return confirm('Êtes-vous ABSOLUMENT sûr de vouloir supprimer votre compte ? Cette action ne peut PAS être annulée.');">
+                    <input type="hidden" name="action" value="delete_account">
+                    <button type="submit" class="btn btn-danger btn-block">
+                        <i class="fas fa-trash"></i> Supprimer Définitivement le Compte
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.password-requirements {
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--bg-gray);
+    border-radius: var(--radius);
+}
+.password-requirements small {
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 6px;
+}
+.password-requirements ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 12px;
+}
+.password-requirements li {
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.password-requirements li::before {
+    content: '○';
+    color: var(--text-light);
+}
+.password-requirements li.valid {
+    color: var(--success);
+}
+.password-requirements li.valid::before {
+    content: '✓';
+    color: var(--success);
+}
+</style>
+
+<script>
+function checkPasswordStrength(password) {
+    const reqs = {
+        'req-length': password.length >= 8,
+        'req-upper': /[A-Z]/.test(password),
+        'req-lower': /[a-z]/.test(password),
+        'req-digit': /\d/.test(password)
+    };
+    
+    for (const [id, valid] of Object.entries(reqs)) {
+        const el = document.getElementById(id);
+        if (valid) {
+            el.classList.add('valid');
+        } else {
+            el.classList.remove('valid');
+        }
+    }
+}
+</script>
+{% endblock %}

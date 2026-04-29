@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduShare{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/edushare-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/edushare-favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Apply saved theme before render to avoid flash -->
+    <script>
+        (function(){
+            var t = localStorage.getItem('edushare-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+</head>
+
+{% set layout_mode_value %}{% block layout_mode %}app{% endblock %}{% endset %}
+{% set is_auth_layout = layout_mode_value | trim == 'auth' %}
+{% set is_home_layout = request.endpoint == 'index' %}
+{% set right_widgets %}{% block widgets %}{% endblock %}{% endset %}
+{% set has_right_widgets = (right_widgets | trim) != '' %}
+
+<body class="{% if is_auth_layout %}auth-page{% endif %} {% if is_home_layout %}home-page{% else %}inner-page{% endif %}">
+    {% if is_auth_layout %}
+    <nav class="auth-nav">
+        <div class="nav-left">
+            <a href="{{ url_for('index') }}" class="logo">
+                <img src="{{ url_for('static', filename='img/edushare-logo-transparent.png') }}" alt="Logo EduShare" class="logo-img">
+                <span>EduShare</span>
+            </a>
+        </div>
+        <div class="nav-right">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('index') }}" class="btn-login">Accueil</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn-login">Connexion</a>
+            {% endif %}
+            <button id="themeToggle" class="nav-link theme-toggle-btn" title="Mode sombre / clair" type="button">
+                <i id="themeIcon" class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+    {% else %}
+    <nav>
+        <div class="nav-left">
+            <a href="{{ url_for('index') }}" class="logo">
+                <img src="{{ url_for('static', filename='img/edushare-logo-transparent.png') }}" alt="Logo EduShare" class="logo-img">
+                <span>EduShare</span>
+            </a>
+            <form action="{{ url_for('index') }}" method="GET" class="search-container">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" placeholder="Rechercher... ou #hashtag"
+                        value="{{ request.args.get('search', '') }}">
+                    <button type="button" class="search-toggle" onclick="toggleAdvancedSearch()">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+                <div class="advanced-search-dropdown" id="advancedSearch">
+                    <div class="advanced-search-row">
+                        <select name="category">
+                            <option value="">Toutes catégories</option>
+                            {% for cat in ['Informatique', 'Mathématiques', 'Langues', 'Cuisine', 'Art & Design', 'Sport', 'Musique', 'Business', 'Développement Personnel', 'Sciences Humaines'] %}
+                            <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="hashtag" placeholder="#hashtag" value="{{ request.args.get('hashtag', '') }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-small">Filtrer</button>
+                </div>
+            </form>
+        </div>
+        <div class="nav-center">
+            <a href="{{ url_for('index') }}" class="nav-link active" title="Accueil"><i class="fas fa-home"></i></a>
+            <a href="{{ url_for('videos') }}" class="nav-link" title="Vidéos"><i class="fas fa-tv"></i></a>
+            <a href="{{ url_for('groups') }}" class="nav-link" title="Groupes"><i class="fas fa-users"></i></a>
+        </div>
+        <div class="nav-right">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('create_publication') }}" class="nav-link" title="Créer une publication"><i
+                    class="fas fa-plus"></i></a>
+            <a href="{{ url_for('messages') }}" class="nav-link" title="Messages"><i class="fas fa-comment-dots"></i>{%
+                if unread_message_notifications_count and unread_message_notifications_count > 0 %}<span
+                    class="notif-badge">{{ unread_message_notifications_count }}</span>{% endif %}</a>
+            <a href="{{ url_for('manage_sessions') }}" class="nav-link" title="Sessions"><i
+                    class="fas fa-calendar-check"></i></a>
+
+            <div class="nav-notifications">
+                <a href="#" class="nav-link" id="notifBell">
+                    <i class="fas fa-bell"></i>
+                    {% if unread_notifications_count and unread_notifications_count > 0 %}
+                    <span class="notif-badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <span>Notifications</span>
+                        <a href="{{ url_for('read_all_notifications') }}">Tout marquer comme lu</a>
+                    </div>
+                    <div class="notif-list">
+                        {% for notif in current_user.notifications | reverse %}
+                        {% if loop.index <= 5 %} <a href="{{ url_for('read_notification', notif_id=notif.id) }}"
+                            class="notif-item {% if not notif.is_read %}unread{% endif %}">
+                            <p>{{ notif.content }}</p>
+                            <small>{{ notif.timestamp.strftime('%d/%m %H:%M') }}</small>
+                            </a>
+                            {% endif %}
+                            {% else %}
+                            <p class="p-3 text-center text-muted">Aucune notification</p>
+                            {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin') }}" class="nav-link admin-icon" title="Administration"><i
+                    class="fas fa-user-shield"></i></a>
+            {% endif %}
+
+            <a href="{{ url_for('logout') }}" class="nav-link" title="Déconnexion"><i
+                    class="fas fa-sign-out-alt"></i></a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn-login">Connexion</a>
+            {% endif %}
+            <!-- Dark / Light mode toggle -->
+            <button id="themeToggle" class="nav-link theme-toggle-btn" title="Mode sombre / clair" type="button">
+                <i id="themeIcon" class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container {% if is_auth_layout %}auth-container{% endif %} {% if is_home_layout %}home-layout{% endif %} {% if has_right_widgets and is_home_layout %}has-widgets{% endif %}">
+        <!-- Sidebar Left -->
+        {% if not is_auth_layout and is_home_layout %}
+        <!-- Sidebar Toggle Button -->
+        <button id="sidebarToggle" class="sidebar-toggle collapsed" title="Afficher/Masquer le menu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <aside class="sidebar">
+            <a href="{% if current_user.is_authenticated %}{{ url_for('profile', user_id=current_user.id) }}{% else %}{{ url_for('login') }}{% endif %}"
+                class="sidebar-item">
+                <i><i class="fas fa-user-circle"></i></i>
+                <span>{% if current_user.is_authenticated %}{{ current_user.username }}{% else %}Mon Profil{% endif
+                    %}</span>
+            </a>
+            <a href="{{ url_for('skills') }}" class="sidebar-item">
+                <i><i class="fas fa-book-reader"></i></i>
+                <span>Mes Compétences</span>
+            </a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('my_publications') }}" class="sidebar-item">
+                <i><i class="fas fa-newspaper"></i></i>
+                <span>Mes Publications</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('manage_sessions') }}" class="sidebar-item">
+                <i><i class="fas fa-calendar-alt"></i></i>
+                <span>Planning Sessions</span>
+            </a>
+            <a href="{{ url_for('settings') }}" class="sidebar-item">
+                <i><i class="fas fa-cog"></i></i>
+                <span>Paramètres</span>
+            </a>
+            <a href="{{ url_for('help_support') }}" class="sidebar-item">
+                <i><i class="fas fa-question-circle"></i></i>
+                <span>Aide et Assistance</span>
+            </a>
+            {% if current_user.role == 'admin' %}
+            <hr class="sidebar-divider">
+            <a href="{{ url_for('admin') }}" class="sidebar-item admin-item">
+                <i><i class="fas fa-chart-line"></i></i>
+                <span>Tableau de Bord Admin</span>
+            </a>
+            {% endif %}
+        </aside>
+        {% endif %}
+
+
+        <!-- Main Feed -->
+        <main class="main-feed">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Widgets Right -->
+        {% if not is_auth_layout and is_home_layout and has_right_widgets %}
+        <button id="widgetsToggle" class="widgets-toggle visible" title="Afficher/Masquer le panneau droit">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <aside class="widgets">
+            {{ right_widgets | safe }}
+        </aside>
+        {% endif %}
+    </div>
+
+    <div id="alert-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <a href="{{ url_for('about_page') }}">A propos</a>
+            <a href="{{ url_for('contact_page') }}">Contact</a>
+            <a href="{{ url_for('terms_page') }}">Conditions d'utilisation</a>
+            <a href="{{ url_for('help_support') }}">Aide</a>
+        </div>
+    </footer>
+
+    <!-- Global Report Modal -->
+    <div id="reportModal" class="modal report-modal-shell">
+        <div class="modal-content report-modal-content">
+            <h3>Signaler un contenu</h3>
+            <form action="{{ url_for('report_content') }}" method="POST">
+                <input type="hidden" name="publication_id" id="report_pub_id">
+                <input type="hidden" name="user_id" id="report_user_id">
+
+                <label class="report-modal-label">Raison du signalement :</label>
+                <textarea name="reason" placeholder="Pourquoi signalez-vous ce contenu ?" rows="4" required
+                    class="report-modal-textarea"></textarea>
+
+                <div class="report-modal-actions">
+                    <button type="button" onclick="closeReportModal()"
+                        class="report-btn report-btn-cancel">Annuler</button>
+                    <button type="submit"
+                        class="report-btn report-btn-danger">Signaler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <script>
+        function openReportModal(pubId, userId) {
+            document.getElementById('report_pub_id').value = pubId || '';
+            document.getElementById('report_user_id').value = userId || '';
+            document.getElementById('reportModal').style.display = 'block';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        // Close modals when clicking outside is improved to handle multiple modals if needed
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>

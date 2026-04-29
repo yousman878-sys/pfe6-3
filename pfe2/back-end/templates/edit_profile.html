@@ -1,0 +1,69 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-page-wrap form-page-narrow">
+    <div class="pub-card form-card">
+        <h2 class="form-title form-title-left">Modifier mon profil</h2>
+        <form method="POST" enctype="multipart/form-data" class="form-layout-compact">
+            <!-- Profile Picture Upload -->
+            <div class="form-group">
+                <label>Photo de profil</label>
+                <div class="profile-pic-upload">
+                    <img src="{{ url_for('static', filename='uploads/' + (current_user.profile_pic or 'default.jpg')) }}" 
+                         alt="Photo de profil" class="current-profile-pic" id="previewPic">
+                    <div class="upload-controls">
+                        <input type="file" name="profile_pic" id="profile_pic" accept="image/*" class="file-input-hidden">
+                        <label for="profile_pic" class="btn btn-secondary btn-small">
+                            <i class="fas fa-camera"></i> Changer la photo
+                        </label>
+                        <small class="form-help">JPG, PNG ou GIF. Max 2MB.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <input type="text" name="username" value="{{ current_user.username }}" required
+                    >
+            </div>
+
+            <div class="form-group">
+                <label>Biographie</label>
+                <textarea name="bio" rows="4" placeholder="Parlez-nous de vous..."
+                    >{{ current_user.bio or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Compétences (séparées par des virgules)</label>
+                <input type="text" name="skills" value="{{ current_user.skills or '' }}" placeholder="Python, Design, Marketing..."
+                    >
+            </div>
+
+            <div class="form-section-separator">
+                <h3 class="form-subtitle">Disponibilités pour les sessions</h3>
+                <div class="form-split-2">
+                    <div class="form-group">
+                        <label class="label-small">Heure de début</label>
+                        <input type="time" name="availability_start" value="{{ current_user.availability_start or '' }}"
+                            >
+                    </div>
+                    <div class="form-group">
+                        <label class="label-small">Heure de fin</label>
+                        <input type="time" name="availability_end" value="{{ current_user.availability_end or '' }}"
+                            >
+                    </div>
+                </div>
+                <p class="form-help">
+                    Laissez vide si vous n'avez pas de créneaux fixes.
+                </p>
+            </div>
+
+            <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary btn-block">Enregistrer</button>
+                <a href="{{ url_for('profile', user_id=current_user.id) }}" class="btn btn-secondary btn-block">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

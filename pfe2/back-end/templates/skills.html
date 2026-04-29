@@ -1,0 +1,103 @@
+﻿{% extends "layout.html" %}
+
+{% block title %}Mes Compétences - EduShare{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;margin:20px auto;">
+    <!-- Alerte d'approbation -->
+    <div style="background: #e3f2fd; border-left: 4px solid #1976d2; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+        <p style="margin: 0; color: #0d47a1; font-weight: 600;">
+            <i class="fas fa-info-circle"></i> Les compétences doivent être approuvées par un administrateur
+        </p>
+        <p style="margin: 5px 0 0 0; color: #0d47a1; font-size: 14px;">
+            Vos compétences seront examinées et approuvées dans les plus brefs délais. Vous recevrez une notification.
+        </p>
+    </div>
+
+    <div class="pub-card" style="padding:24px;">
+        <h2 style="margin-bottom:20px;color:var(--text-main);">Ajouter une Compétence</h2>
+        
+        <form method="POST" style="display:flex;flex-direction:column;gap:15px;margin-bottom:24px;">
+            <input type="hidden" name="action" value="add">
+            
+            <div>
+                <label style="display:block;margin-bottom:8px;font-weight:600;color:var(--text-main);">Nom de la Compétence *</label>
+                <input type="text" name="skill" placeholder="Ex: React, Marketing, Cuisine..." required
+                    style="width:100%;padding:10px;border:2px solid var(--border);border-radius:8px;outline:none;font-size:14px;transition:border 0.3s;"
+                    onFocus="this.style.borderColor='var(--primary)'" onBlur="this.style.borderColor='var(--border)'">
+            </div>
+            
+            <div>
+                <label style="display:block;margin-bottom:8px;font-weight:600;color:var(--text-main);">Description (Optionnel)</label>
+                <textarea name="description" placeholder="Décrivez votre compétence..." rows="3"
+                    style="width:100%;padding:10px;border:2px solid var(--border);border-radius:8px;outline:none;font-size:14px;resize:vertical;transition:border 0.3s;"
+                    onFocus="this.style.borderColor='var(--primary)'" onBlur="this.style.borderColor='var(--border)'"></textarea>
+            </div>
+            
+            <button type="submit" style="background:var(--primary);color:white;padding:12px 20px;border:none;border-radius:8px;font-weight:600;cursor:pointer;transition:all 0.3s;"
+                onMouseOver="this.style.background='var(--primary-hover)'" onMouseOut="this.style.background='var(--primary)'">
+                <i class="fas fa-plus"></i> Ajouter la Compétence
+            </button>
+        </form>
+
+        <!-- Compétences en attente -->
+        {% if pending_skills %}
+        <div style="margin-bottom:30px;padding:15px;background:#fff3cd;border-left:4px solid #ff9800;border-radius:6px;">
+            <h3 style="margin:0 0 12px 0;color:#856404;">⏳ Compétences en Attente d'Approbation ({{ pending_skills | length }})</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                {% for skill in pending_skills %}
+                <div style="display:flex;align-items:center;gap:8px;background:rgba(255,152,0,0.2);border:2px solid #ff9800;color:#ff9800;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;">
+                    <span>{{ skill.name }}</span>
+                    <form method="POST" style="display:inline;margin:0;padding:0;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="skill_id" value="{{ skill.id }}">
+                        <button type="submit" onclick="return confirm('Êtes-vous sûr?')" style="background:none;border:none;color:#ff9800;cursor:pointer;font-size:16px;padding:0;margin-left:4px;font-weight:bold;">×</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Compétences approuvées -->
+        <h3 style="color:var(--text-main);margin-bottom:12px;">✅ Compétences Approuvées</h3>
+        {% if my_skills %}
+        <div style="display:flex;flex-direction:column;gap:15px;">
+            {% for skill in my_skills %}
+            <div style="background:var(--bg-secondary);padding:15px;border-radius:8px;border-left:4px solid var(--primary);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <h4 style="margin:0 0 5px 0;color:var(--text-main);">{{ skill.name }}</h4>
+                    {% if skill.description %}
+                    <p style="margin:0;color:var(--text-muted);font-size:13px;">{{ skill.description }}</p>
+                    {% endif %}
+                    <p style="margin:5px 0 0 0;color:var(--text-muted);font-size:12px;">
+                        <i class="fas fa-crown"></i> Vous êtes responsable
+                    </p>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <a href="{{ url_for('manage_skill', skill_id=skill.id) }}" style="background:var(--primary);color:white;padding:8px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;transition:all 0.3s;"
+                        onMouseOver="this.style.background='var(--primary-hover)'" onMouseOut="this.style.background='var(--primary)'">
+                        <i class="fas fa-cog"></i> Gérer
+                    </a>
+                    <a href="{{ url_for('view_skill_sessions', skill_id=skill.id) }}" style="background:#4caf50;color:white;padding:8px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;transition:all 0.3s;"
+                        onMouseOver="this.style.background='#45a049'" onMouseOut="this.style.background='#4caf50'">
+                        <i class="fas fa-calendar"></i> Sessions
+                    </a>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="skill_id" value="{{ skill.id }}">
+                        <button type="submit" onclick="return confirm('Êtes-vous sûr?')" style="background:#f44336;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.3s;"
+                            onMouseOver="this.style.background='#da190b'" onMouseOut="this.style.background='#f44336'">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);">Vous n'avez pas encore de compétences approuvées.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

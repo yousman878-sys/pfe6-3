@@ -1,0 +1,96 @@
+{% extends "layout.html" %}
+
+{% block title %}Vidéos - EduShare{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="card-header">
+        <h2>Vidéos Éducatives</h2>
+    </div>
+    <div class="video-grid">
+        <!-- Placeholder for videos -->
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <i class="fas fa-play"></i>
+            </div>
+            <div class="video-info">
+                <h4>Introduction à Python</h4>
+                <p>Apprenez les bases de la programmation en 10 minutes.</p>
+                <small>Par Jean Dupont</small>
+            </div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <i class="fas fa-play"></i>
+            </div>
+            <div class="video-info">
+                <h4>Design UI/UX Expert</h4>
+                <p>Comment créer des interfaces modernes et intuitives.</p>
+                <small>Par Sarah L.</small>
+            </div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail">
+                <i class="fas fa-play"></i>
+            </div>
+            <div class="video-info">
+                <h4>Mathématiques Discrètes</h4>
+                <p>Cours complet sur les graphes et la logique.</p>
+                <small>Par Prof. Martin</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Local style for grid if not in style.css yet */
+    .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        padding: 20px 0;
+    }
+
+    .video-card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s;
+    }
+
+    .video-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .video-thumbnail {
+        height: 150px;
+        background: #2d3436;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 2rem;
+    }
+
+    .video-info {
+        padding: 15px;
+    }
+
+    .video-info h4 {
+        margin-bottom: 5px;
+        color: var(--text-main);
+    }
+
+    .video-info p {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+    }
+
+    .video-info small {
+        color: var(--primary);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

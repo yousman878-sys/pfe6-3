@@ -1,0 +1,113 @@
+{% extends "layout.html" %}
+
+{% block title %}Signalements - Administration{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="admin-page-header admin-page-header-row">
+        <div>
+            <h1>Gestion des Signalements</h1>
+            <p>Examinez et traitez les signalements des utilisateurs.</p>
+        </div>
+        <a href="{{ url_for('admin') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <div class="glass-card">
+        <div class="admin-card-body">
+            {% if reports %}
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Signaleur</th>
+                        <th>Cible</th>
+                        <th>Raison</th>
+                        <th>Satut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td>{{ report.timestamp.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            {% if report.reporter %}
+                            <a href="{{ url_for('profile', user_id=report.reporter.id) }}"
+                                class="admin-link-strong">
+                                {{ report.reporter.username }}
+                            </a>
+                            {% else %}
+                            Utilisateur supprimé
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if report.reported_publication %}
+                            <div>
+                                <span class="badge badge-primary">Publication</span>
+                                <a href="{{ url_for('index') }}#pub-{{ report.reported_publication.id }}"
+                                    target="_blank">
+                                    {{ report.reported_publication.title }}
+                                </a>
+                            </div>
+                            {% elif report.reported_user %}
+                            <div>
+                                <span class="badge badge-info">Profil</span>
+                                <a href="{{ url_for('profile', user_id=report.reported_user.id) }}" target="_blank">
+                                    {{ report.reported_user.username }}
+                                </a>
+                            </div>
+                            {% else %}
+                            Contenu supprimé
+                            {% endif %}
+                        </td>
+                        <td>{{ report.reason }}</td>
+                        <td>
+                            {% if report.status == 'pending' %}
+                            <span class="badge badge-warning">En attente</span>
+                            {% elif report.status == 'resolved' %}
+                            <span class="badge badge-success">Résolu</span>
+                            {% elif report.status == 'dismissed' %}
+                            <span class="badge badge-secondary">Ignoré</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="admin-actions-row">
+                                {% if report.status == 'pending' %}
+                                <form action="{{ url_for('resolve_report', report_id=report.id) }}" method="POST">
+                                    <button type="submit" class="btn-icon btn-icon-success" title="Marquer comme résolu">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('dismiss_report', report_id=report.id) }}" method="POST">
+                                    <button type="submit" class="btn-icon btn-icon-muted" title="Ignorer">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if report.reported_publication %}
+                                <form action="{{ url_for('delete_pub_report', report_id=report.id) }}" method="POST"
+                                    onsubmit="return confirm('Confirmer la suppression du contenu ?')">
+                                    <button type="submit" class="btn-icon btn-icon-danger" title="Supprimer le contenu">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="admin-empty-state">
+                <i class="fas fa-check-circle"></i>
+                <p>Aucun signalement en attente.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

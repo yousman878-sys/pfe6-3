@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block title %}Compétences en Attente d'Approbation - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page admin-pending-skills-page">
+    <h1 class="admin-heading-primary">📋 Compétences en Attente d'Approbation</h1>
+
+    <div class="admin-summary-grid">
+        <div class="admin-summary-card pending">
+            <p>En Attente</p>
+            <strong>{{ pending | length }}</strong>
+        </div>
+        <div class="admin-summary-card approved">
+            <p>Approuvées</p>
+            <strong>{{ approved_count }}</strong>
+        </div>
+        <div class="admin-summary-card rejected">
+            <p>Rejetées</p>
+            <strong>{{ rejected_count }}</strong>
+        </div>
+    </div>
+
+    {% if pending | length > 0 %}
+        <div class="pending-skill-grid">
+            {% for skill in pending %}
+            <div class="pub-card pending-skill-card">
+                <div class="pending-skill-header">
+                    <div>
+                        <h2>{{ skill.name }}</h2>
+                        <small>
+                            Par <strong>{{ skill.user.username }}</strong> • 
+                            {{ skill.created_at.strftime('%d/%m/%Y %H:%M') }}
+                        </small>
+                    </div>
+                    <span class="badge badge-warning">
+                        EN ATTENTE
+                    </span>
+                </div>
+
+                {% if skill.description %}
+                <p class="pending-skill-description">{{ skill.description[:200] }}{% if skill.description | length > 200 %}...{% endif %}</p>
+                {% else %}
+                <p class="pending-skill-description muted"><em>Aucune description fournie</em></p>
+                {% endif %}
+
+                <div class="pending-skill-actions">
+                    <form method="POST" action="{{ url_for('approve_skill', skill_id=skill.id) }}" class="pending-skill-action-item">
+                        <button type="submit" class="btn btn-success btn-block">
+                            ✅ Approuver
+                        </button>
+                    </form>
+                    
+                    <div class="pending-skill-action-item">
+                        <button type="button" class="reject-skill-btn" data-skill-id="{{ skill.id }}" 
+                            >
+                            ❌ Refuser
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulaire de rejet caché -->
+                <div id="reject-form-{{ skill.id }}" class="pending-skill-reject-form">
+                    <form method="POST" action="{{ url_for('reject_skill', skill_id=skill.id) }}">
+                        <label>Raison du rejet:</label>
+                        <textarea name="reason" placeholder="Expliquez pourquoi cette compétence est rejetée..." 
+                            >Contenu inapproprié ou ne respecte pas les normes de qualité.</textarea>
+                        <div class="pending-skill-actions">
+                            <button type="submit" class="btn btn-danger btn-block pending-skill-action-item">
+                                Confirmer le Rejet
+                            </button>
+                            <button type="button" class="cancel-reject-skill-btn" data-skill-id="{{ skill.id }}" 
+                                >
+                                Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+    <div class="admin-empty-state">
+        <p>✅ Aucune compétence en attente d'approbation</p>
+        <p>Toutes les compétences soumises ont déjà été traitées.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll('.reject-skill-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+        const skillId = button.dataset.skillId;
+        const form = document.getElementById(`reject-form-${skillId}`);
+        if (form) {
+            form.style.display = 'block';
+            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+});
+
+document.querySelectorAll('.cancel-reject-skill-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+        const skillId = button.dataset.skillId;
+        const form = document.getElementById(`reject-form-${skillId}`);
+        if (form) {
+            form.style.display = 'none';
+        }
+    });
+});
+</script>
+
+{% endblock %}
+
+{% block widgets %}{% endblock %}

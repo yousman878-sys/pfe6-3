@@ -1,0 +1,334 @@
+{% extends "layout.html" %}
+
+{% block title %}Discussion - {{ group.name }} - EduShare{% endblock %}
+
+{% block content %}
+<style>
+.group-discussion-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 80px);
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.group-discussion-header {
+    background: linear-gradient(135deg, var(--primary), #357abd);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.group-discussion-header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.group-discussion-header-info {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.discussion-header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.discussion-header-actions a,
+.discussion-header-actions button {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.3s;
+}
+
+.discussion-header-actions a:hover,
+.discussion-header-actions button:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.message-wrapper {
+    display: flex;
+    margin-bottom: 16px;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-wrapper.sent {
+    justify-content: flex-end;
+}
+
+.message-wrapper.received {
+    justify-content: flex-start;
+}
+
+.message-content {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    max-width: 70%;
+}
+
+.message-wrapper.sent .message-content {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.message-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.message-bubble {
+    background: #f0f0f0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    word-wrap: break-word;
+}
+
+.message-wrapper.sent .message-bubble {
+    background: var(--primary);
+    color: white;
+}
+
+.message-bubble p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.message-bubble .msg-time {
+    display: block;
+    font-size: 12px;
+    opacity: 0.6;
+    margin-top: 8px;
+}
+
+.message-wrapper.sent .message-bubble .msg-time {
+    opacity: 0.8;
+}
+
+.message-author {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.message-wrapper.sent .message-author {
+    color: white;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+}
+
+.empty-state i {
+    font-size: 48px;
+    opacity: 0.3;
+    margin-bottom: 12px;
+}
+
+.chat-input-section {
+    border-top: 1px solid #e0e0e0;
+    padding: 16px;
+    background: #fafafa;
+}
+
+.chat-form {
+    display: flex;
+    gap: 10px;
+}
+
+.message-input {
+    flex: 1;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: none;
+    min-height: 40px;
+    max-height: 100px;
+}
+
+.message-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+}
+
+.btn-send {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-send:hover {
+    background: #2d5fa3;
+}
+
+.scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: #ccc #f5f5f5;
+}
+
+.scrollable::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollable::-webkit-scrollbar-track {
+    background: #f5f5f5;
+}
+
+.scrollable::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+.scrollable::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+</style>
+
+<div class="group-discussion-container">
+    <!-- En-tête -->
+    <div class="group-discussion-header">
+        <div>
+            <h1>{{ group.name }}</h1>
+            <div class="group-discussion-header-info">
+                <strong>{{ group.skill.name }}</strong> • Responsable: {{ group.responsible.username }}
+            </div>
+        </div>
+        <div class="discussion-header-actions">
+            <a href="{{ url_for('view_group', group_id=group.id) }}" title="Voir le groupe">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            {% if is_responsible %}
+            <a href="{{ url_for('group_members', group_id=group.id) }}" title="Gérer les membres">
+                <i class="fas fa-users"></i> Membres
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-container scrollable">
+        {% if messages %}
+            {% for msg in messages %}
+            <div class="message-wrapper {% if msg.user_id == current_user.id %}sent{% else %}received{% endif %}">
+                <div class="message-content">
+                    <div class="message-avatar">
+                        <img src="{{ url_for('static', filename='uploads/' + msg.user.profile_pic) }}"
+                             alt="{{ msg.user.username }}"
+                             onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                    </div>
+                    <div>
+                        {% if msg.user_id != current_user.id %}
+                        <div class="message-author">{{ msg.user.username }}</div>
+                        {% endif %}
+                        <div class="message-bubble">
+                            <p>{{ msg.content }}</p>
+                            <small class="msg-time">{{ msg.created_at.strftime('%d/%m %H:%M') }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-comments"></i>
+            <p>Aucun message pour le moment. Soyez le premier à discuter!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Zone de saisie -->
+    <div class="chat-input-section">
+        <form method="POST" class="chat-form">
+            <input type="hidden" name="action" value="send_message">
+            <textarea name="content" 
+                      placeholder="Écrivez votre message..." 
+                      class="message-input"
+                      required></textarea>
+            <button type="submit" class="btn-send" title="Envoyer">
+                <i class="fas fa-paper-plane"></i> Envoyer
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Auto-scroll vers le bas
+function scrollToBottom() {
+    const container = document.querySelector('.messages-container');
+    container.scrollTop = container.scrollHeight;
+}
+
+// Au chargement de la page
+document.addEventListener('DOMContentLoaded', scrollToBottom);
+
+// Après chaque message envoyé
+document.querySelector('.chat-form').addEventListener('submit', function() {
+    setTimeout(scrollToBottom, 100);
+});
+
+// Auto-redimensionnement du textarea
+const textarea = document.querySelector('.message-input');
+textarea.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+</script>
+
+{% endblock %}

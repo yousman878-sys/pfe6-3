@@ -1,0 +1,995 @@
+\documentclass[12pt,a4paper,french,openany]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers]{natbib}
+\usepackage{url}
+\usepackage{babel}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{tikz}
+
+% Configuration des en-têtes
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{}
+\pagestyle{fancy}
+
+% Configuration des liens hypertexte
+\hypersetup{
+    hidelinks=true,
+}
+
+% Style pour les pages spéciales (remerciements, dédicace)
+\newcommand{\pagetitle}[1]{%
+    \vspace*{2cm}
+    \begin{center}
+        {\Large\bfseries #1}
+    \end{center}
+    \vspace{1.5cm}
+}
+
+\begin{document}
+
+% Numérotation depuis la page de garde
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+
+
+% ================= REMERCIEMENTS =================
+\pagetitle{Remerciements}
+\markboth{Remerciements}{Remerciements}
+
+\vspace{1cm}
+
+Avant tout, je souhaite exprimer ma gratitude à Dieu pour la force et le courage de mener à bien ce travail.
+
+\vspace{1cm}
+
+Je tiens à exprimer ma profonde gratitude à mes parents pour leur soutien indéfectible, leur patience et leurs précieux conseils tout au long de mon parcours académique.
+
+\vspace{1cm}
+
+Je remercie chaleureusement mon encadrante pour sa disponibilité, son accompagnement bienveillant et ses remarques pertinentes durant la réalisation de ce projet. Ses conseils avisés ont été essentiels à la concrétisation de cette étude.
+
+\vspace{1cm}
+
+Je remercie également l'ensemble de mes enseignants pour la qualité de la formation dispensée et les connaissances transmises, qui m'ont permis de mener à bien ce travail.
+
+\vspace{1cm}
+
+Je remercie enfin toutes les personnes qui ont contribué, de près ou de loin, à la réussite de ce mémoire, qu'il s'agisse de camarades de promotion, de collègues ou d'autres proches.
+
+\clearpage
+
+% ================= DÉDICACE =================
+\pagetitle{Dédicace}
+\markboth{Dédicace}{Dédicace}
+
+\vspace{1.5cm}
+
+Ce travail est dédié à \textbf{mes chers parents}, pour leur amour inconditionnel, leur soutien constant et les nombreux sacrifices qu'ils ont consentis pour m'accompagner jusqu'ici. Leur confiance et leur encouragement ont été ma force tout au long de ce parcours.
+
+\vspace{1.5cm}
+
+À \textbf{mes frères}, pour leur présence bienveillante et leurs encouragements permanents.
+
+\vspace{1.5cm}
+
+À \textbf{toute ma famille}, pour son soutien, sa solidarité et sa confiance inébranlables.
+
+\vspace{1.5cm}
+
+À \textbf{mes amis}, pour les moments partagés, leur soutien moral et leur motivation constante.
+
+\vspace{1.5cm}
+
+Enfin, à \textbf{toutes les personnes} qui, de près ou de loin, ont contribué à l'aboutissement de ce travail.
+
+\clearpage
+
+% ================= SOMMAIRE =================
+\markboth{Table des matières}{Table des matières}
+\tableofcontents
+
+\clearpage
+
+% ================= TABLE DES FIGURES =================
+% \listoffigures
+% \clearpage
+
+\chapter*{Introduction générale}
+\phantomsection
+\markboth{Introduction générale}{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+La révolution informatique a profondément transformé les pratiques d’apprentissage. L’un des avantages majeurs de l’informatique et d’Internet réside dans l’accès libre et à distance aux connaissances. Aujourd’hui, une grande partie des ressources pédagogiques est disponible en ligne, sous différentes formes telles que les portails thématiques, les plateformes éducatives, les encyclopédies numériques \cite{mdn} ou encore les blogs spécialisés.
+
+Le transfert de connaissances au sein des communautés d’utilisateurs en ligne existe déjà sous diverses formes. Les réseaux sociaux, notamment, offrent des espaces d’échange autour de centres d’intérêt communs, favorisant la communication et le partage d’informations. De même, les plateformes de formation en ligne permettent de regrouper des utilisateurs ayant des objectifs similaires afin de collaborer, échanger des idées ou résoudre des problèmes.
+
+Cependant, ces approches présentent des limites importantes. Elles ne constituent pas toujours un véritable environnement d’apprentissage structuré. Dans la plupart des cas, les échanges se font sans encadrement pédagogique réel, ce qui réduit leur efficacité dans le processus d’apprentissage. Par ailleurs, les plateformes d’e-learning traditionnelles se concentrent souvent sur la diffusion de contenu ou sur des interactions limitées entre enseignants et apprenants, sans exploiter pleinement le potentiel collaboratif des utilisateurs.
+
+C’est dans cette perspective qu’a été conçue la plateforme \textbf{EduShare}, une plateforme de partage de connaissances visant à combiner apprentissage, collaboration et encadrement dans un environnement unique. EduShare propose une approche innovante basée sur l’organisation autonome des utilisateurs, où chacun peut à la fois apprendre et contribuer en partageant ses compétences.
+
+La plateforme permet notamment la publication de contenus pédagogiques, l’organisation et la réservation de sessions d’apprentissage, l’intégration dans des groupes collaboratifs, ainsi que l’évaluation des contenus et des interactions. Elle favorise ainsi un apprentissage participatif, centré sur l’utilisateur, tout en assurant une certaine structuration des échanges.
+
+Ce projet s’inscrit dans le cadre du projet de fin d’études intitulé : « EduShare : plateforme de partage de connaissances ». Il adopte une approche orientée objet et s’appuie sur le langage de modélisation UML afin de structurer la conception du système selon différents niveaux d’abstraction, notamment les aspects fonctionnels, statiques et dynamiques \cite{fowler,sommerville}.
+
+Ce mémoire a pour objectif de présenter l’étude techno-fonctionnelle, la conception UML ainsi que la réalisation de la plateforme EduShare. Il est organisé en deux chapitres principaux : le premier est consacré à l’étude préalable et conceptuelle, tandis que le second porte sur l’implémentation technique de la solution.
+
+\chapter{Étude préalable et conceptuelle}
+
+\section{Introduction}
+
+La transformation numérique de l'enseignement a renforcé le besoin de plateformes capables de combiner partage de ressources, interaction sociale et accompagnement pédagogique. Dans ce contexte, \textbf{``EduShare''} vise à proposer un espace communautaire structuré où les utilisateurs peuvent apprendre, contribuer et collaborer.
+
+Cependant, de nombreuses solutions existantes présentent encore des limites : 
+faible structuration des interactions, absence de suivi pédagogique, personnalisation insuffisante et mécanismes de modération parfois inadaptés. Ces insuffisances 
+justifient la conception d'une plateforme mieux organisée, capable de concilier communication, apprentissage et encadrement.
+
+Le présent chapitre expose l'étude préalable et conceptuelle du projet. Il présente le besoin, les fonctionnalités majeures, le positionnement par rapport aux solutions existantes et, surtout, la démarche de modélisation adoptée. Conformément aux réalisations du projet, la modélisation est conduite avec UML, puis reliée au schéma relationnel de la base de données.
+
+\section{Présentation du projet}
+
+\textbf{``EduShare''} est une application web dédiée au partage de connaissances et à l'entraide académique. Son objectif est de réunir étudiants, apprenants et responsables de compétences dans un environnement d'apprentissage unique.
+
+La plateforme centralise les fonctionnalités suivantes :
+
+\begin{itemize}
+    \item Publication de contenus pédagogiques ;
+    \item Gestion des compétences ;
+    \item Organisation de sessions d'apprentissage ;
+    \item Échanges privés et de groupe ;
+    \item Modération et administration.
+\end{itemize}
+
+Le système repose sur trois rôles principaux :
+
+\begin{itemize}
+    \item \textbf{Utilisateur} : consulte, publie, commente, évalue, participe aux sessions ;
+    \item \textbf{Responsable} : organise les sessions, anime des groupes et traite les demandes de session ;
+    \item \textbf{Administrateur} : supervise la plateforme, valide et modère les contenus.
+\end{itemize}
+
+\section{Présentation des fonctionnalités}
+
+\subsection{Gestion des utilisateurs}
+
+La plateforme intègre un cycle complet d'authentification et de gestion de profil. Chaque utilisateur peut créer un compte, se connecter, personnaliser ses informations personnelles (photo, bio, statut, centres d'intérêt) et mettre à jour son profil à tout moment.
+
+Un parcours d'onboarding est également proposé pour améliorer la 
+pertinence du fil d'actualité.
+
+\subsection{Publication et gestion des contenus pédagogiques}
+
+Les membres peuvent publier des contenus structurés (titre, texte, catégorie, lien vidéo éventuel). Les publications sont enrichies par des hashtags afin de faciliter l'organisation thématique.
+
+Le système prend également en charge les réactions (likes), les commentaires et le workflow de validation des publications.
+
+\subsection{Système de recherche avancée}
+
+EduShare propose un mécanisme de recherche multicritère permettant de filtrer les publications, les profils et les compétences selon des mots-clés et des catégories. Ce dispositif améliore l'accès à l'information et réduit le temps de navigation.
+
+\subsection{Processus de réservation d'une session}
+
+Les responsables publient des sessions d'apprentissage via un calendrier. Les utilisateurs peuvent soumettre des demandes de participation, qui sont ensuite acceptées ou refusées par le responsable concerné. Ce processus formalise la gestion des places disponibles et assure un meilleur suivi des interactions pédagogiques.
+
+\subsection{Système de notifications}
+
+La plateforme notifie les utilisateurs lors des événements importants : nouvelles 
+interactions, état des demandes de session, validations et actions de modération. Ce 
+mécanisme améliore la réactivité et la continuité des échanges.
+
+\subsection{Système de reviews et ratings}
+
+EduShare intègre un dispositif d'évaluation basé sur des notes et des commentaires. 
+Après une session, les participants peuvent exprimer leur retour d'expérience, ce qui 
+favorise la transparence, la confiance et l'amélioration continue de la qualité des 
+interactions.
+
+\subsection{Côté admin}
+
+L'interface d'administration centralise les opérations de gouvernance :
+
+\begin{itemize}
+   \item Gestion des comptes utilisateurs ;
+   \item Gestion des publications ;
+   \item Gestion des compétences ;
+   \item Gestion des signalements ;
+   \item Consultation d'indicateurs de pilotage.
+\end{itemize}
+
+Cette couche garantit la cohérence du fonctionnement global et la fiabilité du contenu 
+publié.
+
+\section{Applications similaires}
+
+L'étude comparative permet de positionner \textbf{``EduShare''} par rapport à des solutions déjà implantées dans l'écosystème de l'apprentissage en ligne.
+
+\subsection{OpenClassrooms}
+
+OpenClassrooms se distingue par la qualité de ses parcours structurés et de ses contenus professionnalisants \cite{openclass}.
+
+\begin{itemize}
+   \item \textbf{Points forts} : parcours structurés, qualité pédagogique, certifications ;
+   \item \textbf{Limites} : collaboration entre pairs limitée, faible dimension locale et manque d'outils de gestion de communautés.
+\end{itemize}
+
+\subsection{Coursera / Udemy}
+
+Ces plateformes proposent un catalogue très riche de cours en ligne accessibles à l'international \cite{coursera,udemy}.
+
+\begin{itemize}
+   \item \textbf{Points forts} : diversité des thématiques, richesse des contenus vidéo, grande accessibilité ;
+   \item \textbf{Limites} : apprentissage centré sur la consommation de contenu, entraide limitée et faible adaptation aux communautés académiques.
+\end{itemize}
+
+\subsection{Réseaux communautaires (Discord, Facebook Groups)}
+
+Ces outils facilitent la communication rapide entre membres.
+
+\begin{itemize}
+   \item \textbf{Points forts} : communication instantanée, création simple de communautés, forte interaction entre membres ;
+   \item \textbf{Limites} : organisation pédagogique insuffisante, absence de gestion structurée des sessions et difficulté de suivi des apprentissages.
+\end{itemize}
+
+\section{Améliorations apportées par \textbf{``EduShare''}}
+
+\subsection{Interface moderne et intuitive}
+
+EduShare propose une interface claire, cohérente et responsive, pensée pour rendre 
+l'usage simple aussi bien sur ordinateur que sur mobile.
+
+\subsection{Organisation efficace des réservations}
+
+La planification par calendrier, associée à un mécanisme de demande et de validation, 
+offre une gestion plus rigoureuse des sessions d'apprentissage.
+
+\subsection{Système de notification}
+
+Les utilisateurs sont informés en temps réel des actions importantes, ce qui améliore la coordination entre participants et responsables.
+
+\subsection{Notation et commentaires}
+
+Le système d'évaluation permet de valoriser les bonnes pratiques, d'orienter les 
+nouveaux utilisateurs et de renforcer la confiance dans la communauté.
+
+\subsection{Intégration des espaces tutoriels}
+
+L'intégration de contenus pédagogiques (publications enrichies, ressources vidéo et discussions de groupe) facilite l'accompagnement des utilisateurs.
+
+\subsection{Espace de feedback}
+
+Les retours des utilisateurs constituent un levier d'amélioration continue pour ajuster les fonctionnalités et affiner les règles de modération.
+
+\subsection{Interface admin adaptée}
+
+Le tableau de bord administrateur offre une vue unifiée des opérations de contrôle, de validation et de supervision, ce qui améliore la qualité globale du service.
+
+\section{Présentation du langage de modélisation}
+
+\subsection{Méthode retenue : UML}
+
+La méthode de modélisation retenue pour ce projet est UML (Unified Modeling Language). Ce choix est cohérent avec les artefacts réellement réalisés durant le développement.
+
+UML a été utilisé pour :
+
+\begin{itemize}
+    \item Représenter les besoins fonctionnels par acteur ;
+    \item Décrire les scénarios dynamiques d'interaction ;
+    \item Structurer les Classes métier et leurs relations ;
+    \item Préparer le passage vers la base de données relationnelle.
+\end{itemize}
+
+\subsection{Diagrammes UML réalisés dans le projet}
+
+Les diagrammes produits et exploités dans ce mémoire sont :
+
+\begin{itemize}
+    \item \textbf{Diagrammes de cas d'utilisation} ;
+    \item \textbf{Diagrammes de séquence} ;
+    \item \textbf{Diagramme de classes}.
+\end{itemize}
+
+En complément, un modèle logique relationnel a été finalisé pour l'implémentation de la base de données (Chapitre 2).
+
+\section{Modélisation fonctionnelle : diagrammes de cas d'utilisation}
+
+\subsection{Objectif}
+
+Les diagrammes de cas d'utilisation présentent les services offerts par la plateforme selon le point de vue des acteurs.
+
+\subsection{Acteurs et cas d'utilisation identifiés}
+
+Les acteurs modélisés sont : \textbf{Visiteur}, \textbf{Utilisateur}, \textbf{Responsable} et \textbf{Administrateur}.
+
+Les principaux cas d'utilisation sont :
+
+\begin{longtable}{|p{3cm}|p{12cm}|}
+\hline
+\textbf{Acteur} & \textbf{Cas d'utilisation} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Acteur} & \textbf{Cas d'utilisation} \\
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Visiteur} & Consulter publications, rechercher contenu, voir profil, voir groupes publics, s'inscrire \\
+\hline
+\textbf{Utilisateur} & Se connecter, modifier profil, proposer compétence, rejoindre/quitter groupe, publier, commenter, noter, envoyer message, demander session, signaler contenu \\
+\hline
+\textbf{Responsable} & Gérer demandes, planifier session, créer groupe, gérer membres, gérer compétences \\
+\hline
+\textbf{Administrateur} & Traiter signalements, gérer publications, gérer compétences, gérer utilisateurs \\
+\hline
+\end{longtable}
+
+Cette modélisation formalise clairement le périmètre fonctionnel d'\textbf{``EduShare''}.
+
+\subsection{Élaboration des diagrammes de cas d'utilisation}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{cas-dutilisation-visiteur.png}
+\caption{Diagramme de cas d'utilisation --- Visiteur}
+\label{fig:cdu1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{cas-dutilisation-Utilisateur1.png}
+\caption{Diagramme de cas d'utilisation --- Utilisateur}
+\label{fig:cdu2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{cas-dutilisation-Responsable.png}
+\caption{Diagramme de cas d'utilisation --- Responsable}
+\label{fig:cdu3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{cas-dutilisation-Administrateur.png}
+\caption{Diagramme de cas d'utilisation --- Administrateur}
+\label{fig:cdu4}
+\end{figure}
+
+\FloatBarrier
+
+\section{Diagramme de classes}
+
+\subsection{Objectif}
+
+Le diagramme de classes constitue la modélisation statique du système. Il représente la structure des Classes métier, leurs attributs ainsi que les relations qui les unissent. Cette modélisation sert de base au passage vers le schéma relationnel de la base de données.
+
+\subsection{Vue d'ensemble du diagramme}
+
+Le diagramme de classes représente la structure statique du système. Les classes principales identifiées couvrent les domaines suivants :
+
+\begin{itemize}
+    \item \textbf{Gestion des utilisateurs} : UTILISATEUR, RESPONSABLE ;
+    \item \textbf{Gestion des compétences} : COMPETENCE ;
+    \item \textbf{Gestion des contenus} : PUBLICATION, COMMENTAIRE, LIKE\_PUBLICATION, SIGNALEMENT\_PUBLICATION ;
+    \item \textbf{Gestion des groupes} : GROUPE, GROUPEMEMBER, GROUPEMESSAGE ;
+    \item \textbf{Gestion des sessions} : SESSION, BOOKING\_SESSION, RATING\_RESPONSABLE ;
+    \item \textbf{Communication} : MESSAGE\_PRIVE, MESSAGE\_GROUP.
+\end{itemize}
+
+Les associations et cardinalités du diagramme garantissent une représentation cohérente des liens métier.
+
+\subsection{Élaboration du dictionnaire des données}
+
+L'élaboration du dictionnaire des données s'est effectuée en plusieurs étapes :
+
+\begin{enumerate}
+    \item \textbf{Analyse des besoins fonctionnels} : À partir des cas d'utilisation, les Classes nécessaires au fonctionnement de la plateforme ont été identifiées.
+
+    \item \textbf{Identification des attributs} : Chaque Classe s'est vu attribuer les attributs nécessaires pour représenter les informations pertinentes. Les types de données ont été définis en fonction des besoins métier.
+
+    \item \textbf{Définition des contraintes} : Les contraintes d'intégrité (clés primaires, clés étrangères, unicité, valeurs par défaut) ont été spécifiées pour garantir la cohérence des données.
+
+    \item \textbf{Validation du modèle} : Le dictionnaire a été confronté aux diagrammes UML pour s'assurer de la cohérence entre la modélisation objet et le modèle relationnel.
+\end{enumerate}
+
+\subsection{Dictionnaire de données}
+
+Le dictionnaire de données recense l'ensemble des Classes du système et leurs attributs respectifs.
+
+\subsubsection{Classe : UTILISATEUR}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+username & TEXT & Nom d'utilisateur & NOT NULL, UNIQUE \\
+\hline
+email & TEXT & Adresse email & NOT NULL, UNIQUE \\
+\hline
+password\_hash & TEXT & Mot de passe haché & NOT NULL \\
+\hline
+full\_name & TEXT & Nom complet & NOT NULL \\
+\hline
+photo & TEXT & Chemin de la photo de profil & NULL \\
+\hline
+bio & TEXT & Biographie & NULL \\
+\hline
+role & TEXT & Rôle de l'utilisateur & NOT NULL, DEFAULT 'user' \\
+\hline
+status & TEXT & Statut du compte & NOT NULL, DEFAULT 'active' \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : RESPONSABLE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+user\_id & INTEGER & Référence vers UTILISATEUR & Clé étrangère, NOT NULL \\
+\hline
+specialty & TEXT & Spécialité du responsable & NULL \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : COMPETENCE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+name & TEXT & Nom de la compétence & NOT NULL, UNIQUE \\
+\hline
+description & TEXT & Description détaillée & NULL \\
+\hline
+category & TEXT & Catégorie de la compétence & NOT NULL \\
+\hline
+status & TEXT & Statut de validation & NOT NULL, DEFAULT 'pending' \\
+\hline
+requested\_by & INTEGER & Utilisateur demandeur & Clé étrangère \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : USERSKILL}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+user\_id & INTEGER & Référence vers UTILISATEUR & Clé étrangère, NOT NULL \\
+\hline
+skill\_id & INTEGER & Référence vers COMPETENCE & Clé étrangère, NOT NULL \\
+\hline
+level & TEXT & Niveau de maîtrise & NOT NULL \\
+\hline
+verified & BOOLEAN & Compétence vérifiée & DEFAULT FALSE \\
+\hline
+created\_at & DATETIME & Date d'acquisition & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : PUBLICATION}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+title & TEXT & Titre de la publication & NOT NULL \\
+\hline
+content & TEXT & Contenu de la publication & NOT NULL \\
+\hline
+category & TEXT & Catégorie & NOT NULL \\
+\hline
+image & TEXT & Chemin de l'image & NULL \\
+\hline
+author\_id & INTEGER & Auteur de la publication & Clé étrangère, NOT NULL \\
+\hline
+status & TEXT & Statut de publication & NOT NULL, DEFAULT 'pending' \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+updated\_at & DATETIME & Date de mise à jour & NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : COMMENTAIRE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+content & TEXT & Contenu du commentaire & NOT NULL \\
+\hline
+publication\_id & INTEGER & Publication associée & Clé étrangère, NOT NULL \\
+\hline
+author\_id & INTEGER & Auteur du commentaire & Clé étrangère, NOT NULL \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : LIKE\_PUBLICATION}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+publication\_id & INTEGER & Publication notée & Clé étrangère, NOT NULL \\
+\hline
+user\_id & INTEGER & Utilisateur évaluateur & Clé étrangère, NOT NULL \\
+\hline
+like & BOOLEAN & Liker publication & DEFAULT FALSE \\
+\hline
+created\_at & DATETIME & Date de l'évaluation & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : SIGNALEMENT\_PUBLICATION}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+publication\_id & INTEGER & Publication signalée & Clé étrangère, NOT NULL \\
+\hline
+reporter\_id & INTEGER & Utilisateur dénonciateur & Clé étrangère, NOT NULL \\
+\hline
+reason & TEXT & Motif du signalement & NOT NULL \\
+\hline
+status & TEXT & Statut du traitement & NOT NULL, DEFAULT 'pending' \\
+\hline
+created\_at & DATETIME & Date du signalement & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : GROUPE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+name & TEXT & Nom du groupe & NOT NULL \\
+\hline
+description & TEXT & Description du groupe & NULL \\
+\hline
+is\_public & BOOLEAN & Groupe public/privé & DEFAULT TRUE \\
+\hline
+created\_by & INTEGER & Créateur du groupe & Clé étrangère, NOT NULL \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : GROUPEMEMBER}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+group\_id & INTEGER & Groupe concerné & Clé étrangère, NOT NULL \\
+\hline
+user\_id & INTEGER & Membre du groupe & Clé étrangère, NOT NULL \\
+\hline
+role & TEXT & Rôle dans le groupe & NOT NULL, DEFAULT 'member' \\
+\hline
+joined\_at & DATETIME & Date d'adhésion & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : GROUPEMESSAGE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+group\_id & INTEGER & Groupe concerné & Clé étrangère, NOT NULL \\
+\hline
+user\_id & INTEGER & Auteur du message & Clé étrangère, NOT NULL \\
+\hline
+content & TEXT & Contenu du message & NOT NULL \\
+\hline
+created\_at & DATETIME & Date d'envoi & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : SESSION}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+title & TEXT & Titre de la session & NOT NULL \\
+\hline
+description & TEXT & Description & NULL \\
+\hline
+skill\_id & INTEGER & Compétence associée & Clé étrangère, NOT NULL \\
+\hline
+responsible\_id & INTEGER & Responsable de la session & Clé étrangère, NOT NULL \\
+\hline
+scheduled\_at & DATETIME & Date et heure prévue & NOT NULL \\
+\hline
+duration & INTEGER & Durée en minutes & NOT NULL \\
+\hline
+max\_participants & INTEGER & Nombre max de participants & NOT NULL \\
+\hline
+status & TEXT & Statut de la session & NOT NULL, DEFAULT 'open' \\
+\hline
+created\_at & DATETIME & Date de création & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : BOOKING\_SESSION}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+session\_id & INTEGER & Session concernée & Clé étrangère, NOT NULL \\
+\hline
+user\_id & INTEGER & Utilisateur demandeur & Clé étrangère, NOT NULL \\
+\hline
+status & TEXT & Statut de la demande & NOT NULL, DEFAULT 'pending' \\
+\hline
+requested\_at & DATETIME & Date de la demande & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : RATING\_RESPONSABLE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+session\_id & INTEGER & Session évaluée & Clé étrangère, NOT NULL \\
+\hline
+user\_id & INTEGER & Utilisateur évaluateur & Clé étrangère, NOT NULL \\
+\hline
+rating & INTEGER & Note (1-5) & NOT NULL \\
+\hline
+comment & TEXT & Commentaire & NULL \\
+\hline
+created\_at & DATETIME & Date de l'évaluation & NOT NULL \\
+\hline
+\end{longtable}
+
+\subsubsection{Classe : MESSAGE\_PRIVE}
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Attribut} & \textbf{Type} & \textbf{Description} & \textbf{Contraintes} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & INTEGER & Identifiant unique & Clé primaire, AUTOINCREMENT \\
+\hline
+sender\_id & INTEGER & Expéditeur du message & Clé étrangère, NOT NULL \\
+\hline
+receiver\_id & INTEGER & Destinataire du message & Clé étrangère, NOT NULL \\
+\hline
+content & TEXT & Contenu du message & NOT NULL \\
+\hline
+is\_read & BOOLEAN & Message lu & DEFAULT FALSE \\
+\hline
+created\_at & DATETIME & Date d'envoi & NOT NULL \\
+\hline
+\end{longtable}
+
+\clearpage
+
+\subsection{Élaboration du diagramme de classe}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{diagrame-de-classe1.png}
+\caption{Diagramme de classe --- Modèle statique du système}
+\label{fig:diagrammeClasse}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Règles de gestion}
+
+Les règles de gestion définissent les comportements et les contraintes métier du système.
+
+\subsubsection{Règles relatives aux utilisateurs}
+
+\begin{itemize}
+    \item Un utilisateur doit posséder un nom d'utilisateur unique et une adresse email valide.
+    \item Le mot de passe doit être hashé avant stockage.
+    \item Un utilisateur peut avoir le rôle : \texttt{user}, \texttt{responsible} ou \texttt{admin}.
+    \item Un utilisateur ne peut être supprimé ; son statut passe à \texttt{inactive}.
+\end{itemize}
+
+\subsubsection{Règles relatives aux compétences}
+
+\begin{itemize}
+    \item Une compétence doit avoir un nom unique dans le système.
+    \item Une compétence nouvellement créée a le statut \texttt{pending} et doit être validée par un administrateur.
+    \item Un utilisateur peut proposer plusieurs compétences.
+    \item Une compétence validée peut être associée à un utilisateur via USERSKILL.
+\end{itemize}
+
+\subsubsection{Règles relatives aux publications}
+
+\begin{itemize}
+    \item Une publication doit être créée par un utilisateur authentifié.
+    \item Par défaut, une publication est en attente de validation (\texttt{pending}).
+    \item Une publication validée peut recevoir des commentaires et des évaluations.
+    \item Un utilisateur ne peut évaluer une publication qu'une seule fois.
+    \item Un signalement place la publication en statut \texttt{reported}.
+\end{itemize}
+
+\subsubsection{Règles relatives aux groupes}
+
+\begin{itemize}
+    \item Un groupe peut être public (visible par tous) ou privé (sur invitation uniquement).
+    \item Le créateur d'un groupe devient automatiquement administrateur de ce groupe.
+    \item Un utilisateur peut rejoindre plusieurs groupes.
+    \item Un membre peut quitter un groupe à tout moment.
+\end{itemize}
+
+\subsubsection{Règles relatives aux sessions}
+
+\begin{itemize}
+    \item Une session doit être planifiée par un responsable.
+    \item Le nombre de participants ne peut dépasser \texttt{max\_participants}.
+    \item Une demande de participation est nécessaire pour rejoindre une session.
+    \item Le responsable peut accepter ou refuser une demande.
+    \item Après la session, les participants peuvent noter le responsable.
+\end{itemize}
+
+\subsubsection{Règles relatives à la messagerie}
+
+\begin{itemize}
+    \item Un utilisateur peut envoyer des messages à tout autre utilisateur.
+    \item Un message non lu peut être consulté par le destinataire.
+    \item La suppression d'un utilisateur n'efface pas les messages échangés.
+\end{itemize}
+
+\section{Diagramme de séquence}
+
+\subsection{Objectif}
+
+Les diagrammes de séquence décrivent l'enchaînement temporel des interactions entre acteur, interface, contrôleur et base de données. Ils permettent de visualiser le flux d'exécution des scénarios métier et de valider la logique applicative.
+
+\subsection{Scénario « Envoyer une demande de session »}
+
+Le scénario modélisé suit la logique suivante :
+
+\begin{enumerate}
+    \item L'utilisateur accède à la page de la session depuis son interface.
+    \item L'utilisateur clique sur le bouton « Demander à participer ».
+    \item Le contrôleur vérifie l'existence de la session.
+    \item Le système vérifie qu'aucune demande identique n'existe déjà pour cet utilisateur et cette session.
+    \item Si valide, la demande est enregistrée dans la table BOOKING\_SESSION avec le statut \texttt{pending}.
+    \item Une notification est créée pour le responsable de la session.
+    \item L'interface affiche un message de confirmation à l'utilisateur.
+    \item En cas d'erreur (session inexistante ou demande déjà existante), un message d'erreur est affiché.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Diagram-de-sequence1.png}
+\caption{Diagramme de Séquence --- Envoyer une demande de session}
+\label{fig:seq1}
+\end{figure}
+
+\subsection{Scénario « Déposer une compétence »}
+
+Le scénario de dépôt de compétence suit les étapes suivantes :
+
+\begin{enumerate}
+    \item L'utilisateur remplit le formulaire de proposition de compétence (nom, description, catégorie).
+    \item Le contrôleur valide les champs saisis (nom non vide, description présente).
+    \item Le système vérifie qu'aucune compétence avec le même nom n'existe déjà.
+    \item Le système vérifie qu'aucune demande de compétence avec le même nom n'est en attente pour cet utilisateur.
+    \item Si toutes les validations passent, la compétence est insérée dans la table COMPETENCE avec le statut \texttt{pending}.
+    \item Une notification est envoyée aux administrateurs pour validation.
+    \item L'interface affiche le statut « en attente de validation » à l'utilisateur.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Diagram-de-sequence-2.png}
+\caption{Diagramme de Séquence --- Déposer une compétence}
+\label{fig:seq2}
+\end{figure}
+
+\FloatBarrier
+
+\section{Conclusion}
+
+Ce chapitre a présenté l'étude préalable et la conception conceptuelle d'\textbf{``EduShare''} selon une démarche UML alignée avec les diagrammes réellement produits durant le projet.
+
+Les diagrammes réalisés dans le projet ont été intégrés de manière cohérente avec cette démarche :
+
+\begin{itemize}
+    \item Les aspects fonctionnels sont illustrés par les diagrammes de cas d'utilisation (section \ref{fig:cdu1}-\ref{fig:cdu4}).
+    \item Les aspects statiques et la persistance des données sont couverts par le diagramme de classes (section \ref{fig:diagrammeClasse}), accompagné du dictionnaire de données, de son élaboration et des règles de gestion.
+    \item Les aspects dynamiques sont décrits par les diagrammes de séquence (section \ref{fig:seq1}-\ref{fig:seq2}).
+\end{itemize}
+
+Le chapitre suivant détaillera l'implémentation technique de la solution (architecture, base de données et choix de développement).
+
+
+\clearpage
+\chapter*{Bibliographie}
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{9}
+
+\bibitem{openclass}
+OpenClassrooms, Plateforme d’apprentissage en ligne.  
+\url{https://openclassrooms.com}
+
+\bibitem{coursera}
+Coursera, Online Courses.  
+\url{https://www.coursera.org}
+
+\bibitem{udemy}
+Udemy, Online Learning Platform.  
+\url{https://www.udemy.com}
+
+\bibitem{mdn}
+Mozilla Developer Network (MDN), Web Docs.  
+\url{https://developer.mozilla.org}
+
+\bibitem{sommerville}
+Ian Sommerville, Software Engineering, 10th Edition, 2015.
+
+\bibitem{fowler}
+Martin Fowler, UML Distilled, 2004.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="form-page-wrap">
+    <!-- Alerte d'approbation -->
+    <div class="info-alert info-alert-primary">
+        <p class="info-alert-title">
+            <i class="fas fa-info-circle"></i> Les publications doivent être approuvées par un administrateur
+        </p>
+        <p class="info-alert-text">
+            Une fois soumise, votre compétence sera examinée et approuvée dans les plus brefs délais. Vous recevrez une notification.
+        </p>
+    </div>
+
+    <div class="pub-card form-card">
+        <h2 class="form-title">Partager une Compétence</h2>
+        
+        <form method="POST" enctype="multipart/form-data" class="form-layout">
+            <div class="form-group">
+                <label for="title">Titre <span class="required-mark">*</span></label>
+                <input type="text" name="title" id="title" placeholder="Ex: Apprendre Python en 2024" required minlength="3">
+                <small class="form-help">Minimum 3 caractères</small>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Catégorie</label>
+                <select name="category" id="category">
+                    <option value="">Sans catégorie</option>
+                    <option value="Informatique">💻 Informatique</option>
+                    <option value="Mathématiques">📐 Mathématiques</option>
+                    <option value="Langues">🌍 Langues</option>
+                    <option value="Cuisine">🍳 Cuisine</option>
+                    <option value="Art & Design">🎨 Art & Design</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="content">Contenu <span class="required-mark">*</span></label>
+                <textarea name="content" id="content" rows="8" placeholder="Décrivez votre compétence en détail..." required minlength="10"></textarea>
+                <small class="form-help">Minimum 10 caractères. Astuce: utilisez des hashtags comme #python #math.</small>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group">
+                <label for="image">Image (optionnel)</label>
+                <div class="image-upload-area">
+                    <input type="file" name="image" id="image" accept="image/*" class="file-input-hidden">
+                    <label for="image" class="image-upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Cliquez pour ajouter une image</span>
+                        <small>JPG, PNG ou GIF. Max 5MB.</small>
+                    </label>
+                </div>
+                <div id="image-preview" class="image-preview"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="video_url">Vidéo YouTube (optionnel)</label>
+                <input type="url" name="video_url" id="video_url" placeholder="https://youtube.com/watch?v=..." 
+                       pattern="https://.*youtube\.com/.*|https://.*youtu\.be/.*">
+                <small class="form-help">Collez l'URL complète YouTube</small>
+            </div>
+
+            <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-paper-plane"></i> Publier
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary btn-block">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.image-upload-area {
+    margin-bottom: 10px;
+}
+.file-input-hidden {
+    display: none;
+}
+.image-upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--bg-gray);
+}
+.image-upload-label:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.image-upload-label i {
+    font-size: 32px;
+    color: var(--primary);
+    margin-bottom: 10px;
+}
+.image-upload-label span {
+    font-weight: 500;
+    color: var(--text-main);
+}
+.image-upload-label small {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.image-preview {
+    margin-top: 10px;
+}
+.image-preview img {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: var(--radius);
+}
+</style>
+
+<script>
+document.getElementById('image').addEventListener('change', function(e) {
+    const preview = document.getElementById('image-preview');
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = '<img src="' + e.target.result + '" alt="Aperçu">';
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '';
+    }
+});
+</script>
+
+{% endblock %}
+
+{% block widgets %}{% endblock %}

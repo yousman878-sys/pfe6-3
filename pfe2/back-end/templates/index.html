@@ -1,0 +1,460 @@
+﻿{% extends "layout.html" %}
+
+{% block content %}
+<!-- Feed Tabs - Always visible at top -->
+<div class="feed-tabs-container">
+    <div class="feed-tabs pub-card">
+        <a href="{{ url_for('index', feed='for_you') }}"
+            class="feed-tab {% if selected_feed_mode == 'for_you' or not selected_feed_mode %}active{% endif %}">
+            <i class="fas fa-home"></i> Pour toi
+        </a>
+        <a href="{{ url_for('index', feed='following') }}"
+            class="feed-tab {% if selected_feed_mode == 'following' %}active{% endif %}">
+            <i class="fas fa-user-friends"></i> Suivis
+            {% if following_publications_count or following_users_count %}
+            <span class="feed-tab-badge">{{ following_publications_count or following_users_count or 0 }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('index', feed='recent') }}"
+            class="feed-tab {% if selected_feed_mode == 'recent' %}active{% endif %}">
+            <i class="fas fa-clock"></i> Récent
+        </a>
+    </div>
+    
+    <!-- Category filters - Compact -->
+    <div class="filter-bar">
+        <a href="{{ url_for('index', feed=selected_feed_mode if selected_feed_mode else None, hashtag=active_hashtag if active_hashtag else None, author_id=selected_author_id if selected_author_id else None, search=search_term if search_term else None) }}" 
+           class="category-chip {% if not selected_category %}active{% endif %}">Tous</a>
+        {% for cat in ['Informatique', 'Mathématiques', 'Langues', 'Cuisine', 'Art & Design'] %}
+        <a href="{{ url_for('index', feed=selected_feed_mode if selected_feed_mode else None, category=cat, hashtag=active_hashtag if active_hashtag else None, author_id=selected_author_id if selected_author_id else None, search=search_term if search_term else None) }}"
+            class="category-chip {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if active_hashtag %}
+<div class="hashtag-banner">
+  <i class="fas fa-hashtag"></i> Publications taguées <strong>#{{ active_hashtag }}</strong>
+  <a href="{{ url_for('index') }}" class="hashtag-banner-clear"><i class="fas fa-times"></i></a>
+</div>
+{% endif %}
+
+<!-- Creation Section -->
+<div class="pub-card create-panel">
+    <div class="create-row">
+        {% set profile_url = url_for('static', filename='uploads/' + (current_user.profile_pic or 'default.jpg')) if
+        current_user.is_authenticated else url_for('static', filename='uploads/default.jpg') %}
+        <div class="pub-author-img create-avatar" style="background-image: url('{{ profile_url }}');"></div>
+
+        <div class="create-actions-wrap">
+            <button onclick="window.location.href='{{ url_for('create_publication') }}'"
+                class="create-input-btn">
+                Quoi de neuf ? Partagez une compétence...
+            </button>
+
+            <div class="quick-actions">
+                <button title="Publier" onclick="window.location.href='{{ url_for('create_publication') }}'"
+                    class="quick-btn quick-btn-primary">
+                    <i class="fas fa-pen"></i>
+                </button>
+                <button title="Vidéo" onclick="openVideoModal()"
+                    class="quick-btn quick-btn-danger">
+                    <i class="fas fa-video"></i>
+                </button>
+                {% if current_user.is_authenticated and current_user.is_responsible %}
+                <button title="Groupe" onclick="openGroupModal()"
+                    class="quick-btn quick-btn-success">
+                    <i class="fas fa-users"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results -->
+{% if search_term %}
+<div class="search-results-section">
+    <h2>Résultats pour "{{ search_term }}"</h2>
+
+    {% if searched_users %}
+    <div class="result-category">
+        <h3>Utilisateurs et Responsables</h3>
+            <div class="users-grid">
+            {% for user in searched_users %}
+                <div class="user-card glass-card">
+                <img src="{{ url_for('static', filename='uploads/' + (user.profile_pic or 'default.jpg')) }}"
+                        class="user-card-img">
+                <h4>{{ user.username }}</h4>
+                    <p class="user-card-bio">{{ user.bio or "Aucune bio"
+                    }}</p>
+                <a href="{{ url_for('profile', user_id=user.id) }}" class="btn btn-primary btn-small">Voir profil</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if searched_skills %}
+        <div class="result-category result-category-spaced">
+        <h3>Compétences</h3>
+            <div class="skills-list">
+            {% for skill in searched_skills %}
+                <div class="skill-tag">
+                <i class="fas fa-check-circle"></i> {{ skill.name }}
+                <a href="{{ url_for('profile', user_id=skill.user_id) }}"
+                        class="skill-author-link">(par {{
+                    skill.user.username }})</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Publications Feed -->
+{% for pub in publications %}
+<div class="pub-card feed-post-card" id="pub-{{ pub.id }}">
+    {% set login_next = request.full_path if request.full_path else request.path %}
+    <div class="pub-header">
+        <a href="{{ url_for('profile', user_id=pub.author.id) }}" class="pub-author-link">
+            {% set pub_author_profile_url = url_for('static', filename='uploads/' + (pub.author.profile_pic or
+            'default.jpg')) %}
+            <div class="pub-author-img pub-author-image" style="background-image: url('{{ pub_author_profile_url }}');"></div>
+            <div class="pub-author-info">
+                <h4>{{ pub.author.username }}</h4>
+                <span>{{ pub.timestamp.strftime('%d %b à %H:%M') }} • <i class="fas fa-globe-americas"></i></span>
+            </div>
+        </a>
+        <div class="pub-header-tools">
+            {% if pub.category %}
+            <span class="pub-header-category">{{ pub.category }}</span>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+            <button type="button" class="pub-tool-btn" onclick="openReportModal('{{ pub.id }}', '{{ pub.author.id }}')" title="Signaler">
+                <i class="fas fa-flag"></i>
+            </button>
+            <form action="{{ url_for('report_content') }}" method="POST" class="inline-form pub-tool-form">
+                <input type="hidden" name="publication_id" value="{{ pub.id }}">
+                <input type="hidden" name="reason" value="[HIDE_FEED] Masqué depuis le fil d'actualité">
+                <button type="submit" class="pub-tool-btn" title="Masquer">
+                    <i class="fas fa-eye-slash"></i>
+                </button>
+            </form>
+            {% if current_user.id == pub.user_id or current_user.role == 'admin' %}
+            <a href="{{ url_for('edit_publication', pub_id=pub.id) }}" class="pub-tool-btn" title="Modifier">
+                <i class="fas fa-edit"></i>
+            </a>
+            <form action="{{ url_for('delete_publication', pub_id=pub.id) }}" method="POST" class="inline-form pub-tool-form">
+                <button class="pub-tool-btn pub-tool-danger" type="submit" title="Supprimer">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </form>
+            {% endif %}
+            {% else %}
+            <a href="{{ url_for('login', next=login_next) }}" class="pub-tool-btn" title="Se connecter pour signaler">
+                <i class="fas fa-flag"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="pub-content">
+        <h3 class="pub-title">{{ pub.title }}</h3>
+        <div class="pub-text">{{ pub.content | hashtag_links }}</div>
+
+        {% if pub.image %}
+        <img src="{{ url_for('static', filename='uploads/' + pub.image) }}" alt="Image" class="pub-image">
+        {% endif %}
+
+        {% if pub.video_url %}
+        <div class="pub-video">
+            {% if 'youtube.com/watch?v=' in pub.video_url %}
+                {% set video_id = pub.video_url.split('v=')[1].split('&')[0] %}
+                <iframe width="100%" height="315" src="https://www.youtube.com/embed/{{ video_id }}"
+                        frameborder="0" allowfullscreen></iframe>
+            {% elif 'youtu.be/' in pub.video_url %}
+                {% set video_id = pub.video_url.split('/')[-1] %}
+                <iframe width="100%" height="315" src="https://www.youtube.com/embed/{{ video_id }}"
+                        frameborder="0" allowfullscreen></iframe>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if pub.hashtags %}
+        <div class="pub-hashtags">
+          {% for tag in pub.hashtags %}
+          <a href="{{ url_for('hashtag_feed', tag_name=tag.name) }}" class="hashtag-chip">#{{ tag.name }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="pub-footer">
+        {% set liked = namespace(value=false) %}
+        {% if current_user.is_authenticated %}
+        {% for like in pub.likes %}
+        {% if like.user_id == current_user.id %}
+        {% set liked.value = true %}
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        <div class="pub-actions-main">
+            {% if current_user.is_authenticated %}
+            <button type="button" class="action-btn like-btn {% if liked.value %}liked{% endif %}" data-pub-id="{{ pub.id }}" aria-pressed="{{ 'true' if liked.value else 'false' }}">
+                <i class="{% if liked.value %}fas{% else %}far{% endif %} fa-thumbs-up"></i>
+                <span class="like-count">{{ pub.likes|length }}</span>
+                <span class="like-label">{{ 'Aimé' if liked.value else "J'aime" }}</span>
+            </button>
+            {% else %}
+            <a href="{{ url_for('login', next=login_next) }}" class="action-btn action-btn-login-hint">
+                <i class="far fa-thumbs-up"></i> {{ pub.likes|length }} J'aime
+            </a>
+            {% endif %}
+            <button type="button" class="action-btn comment-toggle-btn" data-target="comments-{{ pub.id }}">
+                <i class="far fa-comment"></i>
+                <span class="comment-count">{{ pub.comments|length }}</span>
+                <span>Commenter</span>
+            </button>
+            <button type="button" class="action-btn share-btn" data-share-target="pub-{{ pub.id }}">
+                <i class="fas fa-share"></i> Partager
+            </button>
+        </div>
+    </div>
+
+    <div id="comments-{{ pub.id }}" class="comments-section">
+        <div class="comments-list">
+            {% for comment in pub.comments %}
+            <div class="comment">
+                <strong>{{ comment.user.username }}</strong>: {{ comment.content }}
+                <div class="comment-time">{{ comment.timestamp.strftime('%d %b %H:%M') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('add_comment', pub_id=pub.id) }}" method="POST" class="comment-form" data-pub-id="{{ pub.id }}">
+            <input type="text" name="content" placeholder="Écrire un commentaire..." required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="pub-card pub-empty-state">
+    {% if selected_feed_mode == 'following' %}
+    <h3>Votre fil "Suivis" est vide</h3>
+    <p>Suivez quelques profils pour voir leurs publications ici.</p>
+    {% else %}
+    <h3>Aucune publication pour le moment</h3>
+    <p>Soyez le premier à partager votre savoir !</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% if total_pages > current_page %}
+<div id="feedInfiniteLoader"
+     class="feed-infinite-loader"
+     data-next-url="{{ url_for('index', page=current_page+1, feed=selected_feed_mode, category=selected_category, hashtag=active_hashtag, author_id=selected_author_id, search=search_term) }}">
+    <span class="feed-loader-dot"></span>
+    <span>Chargement des publications...</span>
+</div>
+{% else %}
+<div id="feedInfiniteLoader" class="feed-infinite-loader feed-infinite-done" data-next-url="">
+    <span>Vous avez tout vu pour le moment.</span>
+</div>
+{% endif %}
+
+<!-- Video Modal -->
+<div id="videoModal" class="modal content-modal-shell">
+    <div class="modal-content content-modal-content">
+        <h3>Publier une vidéo</h3>
+        <form action="{{ url_for('create_publication') }}" method="POST">
+            <input type="text" name="title" placeholder="Titre de la vidéo" required
+                class="content-modal-input content-modal-input-top">
+            <input type="text" name="video_url" placeholder="Lien Youtube (ex: https://youtube.com/...)" required
+                class="content-modal-input">
+            <textarea name="content" placeholder="Description..." rows="3"
+                class="content-modal-textarea"></textarea>
+
+            <div class="content-modal-row">
+                <select name="category" class="content-modal-select">
+                    <option value="">Choisir une catégorie...</option>
+                    <option value="Informatique">Informatique</option>
+                    <option value="Mathématiques">Mathématiques</option>
+                    <option value="Langues">Langues</option>
+                    <option value="Cuisine">Cuisine</option>
+                    <option value="Art & Design">Art & Design</option>
+                    <option value="Sport">Sport</option>
+                </select>
+            </div>
+
+            <div class="content-modal-actions">
+                <button type="button" onclick="closeVideoModal()"
+                    class="content-modal-btn content-modal-btn-cancel">Annuler</button>
+                <button type="submit"
+                    class="content-modal-btn content-modal-btn-primary">Publier</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Group Modal -->
+{% if current_user.is_authenticated and current_user.is_responsible %}
+<div id="groupModal" class="modal content-modal-shell">
+    <div class="modal-content content-modal-content">
+        <h3>Créer un groupe</h3>
+        <form action="{{ url_for('create_group') }}" method="POST">
+            <input type="text" name="group_name" placeholder="Nom du groupe" required
+                class="content-modal-input content-modal-input-top">
+            <textarea name="group_description" placeholder="Description du groupe..." rows="3"
+                class="content-modal-textarea"></textarea>
+
+            <label class="content-modal-label">Compétence liée :</label>
+            <select name="skill_id" required
+                class="content-modal-select content-modal-select-spaced">
+                {% for skill in current_user.user_skills %}
+                {% if skill.approval_status == 'approved' %}
+                <option value="{{ skill.id }}">{{ skill.name }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+
+            <div class="content-modal-actions">
+                <button type="button" onclick="closeGroupModal()"
+                    class="content-modal-btn content-modal-btn-cancel">Annuler</button>
+                <button type="submit"
+                    class="content-modal-btn content-modal-btn-success">Créer</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    function openVideoModal() {
+        document.getElementById('videoModal').style.display = 'block';
+    }
+    function closeVideoModal() {
+        document.getElementById('videoModal').style.display = 'none';
+    }
+    function openGroupModal() {
+        document.getElementById('groupModal').style.display = 'block';
+    }
+    function closeGroupModal() {
+        document.getElementById('groupModal').style.display = 'none';
+    }
+</script>
+
+{% endblock %}
+
+{% block widgets %}
+{% if current_user.is_authenticated %}
+<div class="pub-card widget-card">
+    <div class="feed-section-head widget-section-head">
+        <h4>À suivre</h4>
+        <span>personnes suggérées</span>
+    </div>
+    {% if suggested_follow_users %}
+    <div class="suggested-list">
+        {% for person in suggested_follow_users %}
+        <div class="suggested-item">
+            <img src="{{ url_for('static', filename='uploads/' + (person.profile_pic or 'default.jpg')) }}"
+                alt="{{ person.username }}"
+                class="suggested-avatar">
+            <div class="suggested-main">
+                <a href="{{ url_for('profile', user_id=person.id) }}" class="suggested-name">{{ person.username }}</a>
+                <div class="suggested-meta">
+                    {{ person.status or ('Responsable' if person.is_responsible else 'Membre') }}
+                </div>
+            </div>
+            <form action="{{ url_for('follow_user', user_id=person.id) }}" method="POST" class="inline-form">
+                <button type="submit" class="suggested-view-btn">Suivre</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="suggested-empty">Vous suivez déjà tous les profils suggérés.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="pub-card widget-card">
+    <h4 class="suggested-title">Suggestions de responsables ({{ suggested_responsibles|length }})</h4>
+    {% if suggested_responsibles %}
+    <div class="suggested-list">
+        {% for responsible in suggested_responsibles %}
+        <div class="suggested-item">
+            <img src="{{ url_for('static', filename='uploads/' + (responsible.profile_pic or 'default.jpg')) }}"
+                alt="{{ responsible.username }}"
+                class="suggested-avatar">
+            <div class="suggested-main">
+                <a href="{{ url_for('profile', user_id=responsible.id) }}"
+                    class="suggested-name">{{
+                    responsible.username }}</a>
+                <div class="suggested-meta">
+                    {% set skills_count = responsible.user_skills | selectattr('approval_status', 'equalto', 'approved')
+                    | list | length %}
+                    {% if skills_count > 0 %}
+                    {{ skills_count }} compétence{{ 's' if skills_count > 1 else '' }}
+                    {% else %}
+                    Responsable
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{{ url_for('profile', user_id=responsible.id) }}"
+                class="suggested-view-btn">Voir</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="suggested-empty">Aucun responsable disponible.</p>
+    {% endif %}
+</div>
+
+<div class="pub-card widget-card">
+    <div class="feed-section-head widget-section-head">
+        <h4>Tendances</h4>
+        <span>hashtags du moment</span>
+    </div>
+    {% if trending_hashtags %}
+    <div class="trend-chip-cloud">
+        {% for tag in trending_hashtags %}
+        <a href="{{ url_for('hashtag_feed', tag_name=tag.name) }}" class="trend-chip">
+            <span>#{{ tag.name }}</span>
+            <small>{{ tag.publications|length }}</small>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="suggested-empty">Pas encore de hashtags populaires.</p>
+    {% endif %}
+</div>
+
+<div class="pub-card widget-card">
+    <div class="feed-section-head widget-section-head">
+        <h4>Sessions à venir</h4>
+        <span>calendrier de la communauté</span>
+    </div>
+    {% if upcoming_calendar_sessions %}
+    <div class="upcoming-session-list">
+        {% for session in upcoming_calendar_sessions %}
+        <div class="upcoming-session-item">
+            <div class="upcoming-session-date">
+                <strong>{{ session.session_date.strftime('%d') }}</strong>
+                <span>{{ session.session_date.strftime('%b') }}</span>
+            </div>
+            <div class="upcoming-session-body">
+                <strong>{{ session.skill.name }}</strong>
+                <p>{{ session.description or 'Session planifiée par un responsable.' }}</p>
+                <small>{{ session.responsible.username }} · {{ session.session_date.strftime('%H:%M') }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="suggested-empty">Aucune session programmée pour l'instant.</p>
+    {% endif %}
+</div>
+{% endblock %}
